@@ -19,7 +19,7 @@ const STORAGE_KEY_LAST_OTA_CHANGELOG = 'last_installed_ota_changelog';
 const STORAGE_KEY_LAST_OTA_VERSION = 'last_installed_ota_version';
 const STORAGE_KEY_LAST_OTA_DATE = 'last_installed_ota_date';
 
-const appVersion = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '0.2.0';
+const appVersion = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '0.2.1';
 const buildVersion =
   Application.nativeBuildVersion ??
   Constants.expoConfig?.ios?.buildNumber ??

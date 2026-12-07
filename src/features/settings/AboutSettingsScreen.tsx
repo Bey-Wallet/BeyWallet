@@ -18,7 +18,7 @@ import {
 export function AboutSettingsScreen() {
   const router = useRouter();
   const [error, setError] = useState(false);
-  const version = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '0.2.0';
+  const version = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '0.2.1';
   const build =
     Application.nativeBuildVersion ?? Constants.expoConfig?.android?.versionCode?.toString();
   const link = (url: string) => {
