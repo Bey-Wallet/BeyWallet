@@ -34,25 +34,48 @@ replace the header title using text tabs with a selected underline. A horizontal
 switches addresses using the same interaction as People. Full addresses and the npub wrap
 inside compact neutral cards, with a text-emphasis icon-only Copy button matching the small
 card title size in each card header. QR
-modules remain black on white in both themes. A small secondary payment request/invoice
+modules remain black on white in both themes. Only the Nostr and Lightning address QR codes use
+softly rounded square modules; their finder patterns stay rounded. Other QR styles are unchanged.
+A small secondary payment request/invoice
 action sits below the scroll area with safe-area padding. Lightning
 setup/loading, verified usernames and exact QR/copy/share payloads retain their guards.
 
 `src/shared/theme/appearance.ts` defines semantic colors, typography, spacing, dimensions and
 roundness. The existing `dark` and `light` themes apply them through the current provider.
-Brand accents are white in dark mode and black in light mode, with the opposite foreground
+Accent buttons use `#4EA8FF` with white text/icons in both themes and darker `#3F91E0`
+hover/pressed fills. Default primary buttons, navigation and neutral controls retain their monochrome colors. Brand
+aliases are white in dark mode and black in light mode, with the opposite foreground
 available as `$onAccent`. Existing blue aliases resolve to neutral colors for compatibility.
+Use `$accentText` for informational highlights and selected checkmarks. It uses `#4EA8FF` in dark
+mode and a deeper `#1767AE` in light mode for readability. Filled selection badges use
+`$accentBackground` with `$accentForeground`.
 
 Home follows the supplied Tangem reference for composition while keeping Bey's theme and type
 sizes. Page edges are 16 points, the centered balance has a 160-point minimum height, equal
 24-point vertical padding and matching 16-point gaps before the balance and actions. Its
 secondary currency remains a compact neutral pill button for switching sats and fiat: 36 points
-visually, 8-point horizontal padding and an expanded 48-point touch target. The full main balance,
+visually, 12-point horizontal padding and a centered 48-point touch area. Its 14-point amount uses
+a 22-point line height and full-opacity decimals, with `$gray3` hover/pressed feedback. The full main balance,
 including decimals, uses `$color` at full opacity. Scan, Transfer, Receive and Send fill the row as four equal
-columns. Each circle occupies 80% of its column with a 48-point minimum diameter and its label
-outside. There are 8 points between circle and label, 8 points between actions and a
-32-point gap before the mint
-panel. Connected mints share one `$buttonDefaultSecondary` panel with 16-point corners and
+columns. Bold 24-point icons sit directly on the canvas above 11-point muted semibold labels.
+Connected-mint screens and sheets use `ActionTile`. Mint Transfer remains available at zero balance.
+The connected mints manager uses a compact read-only `$gray2` card with 16-point corners and padding:
+a muted Total balance label on
+the left and an 18-point primary amount with a 13-point secondary amount on the right. It follows
+the saved currencies, privacy setting and cached balances. Transfer and Add mint tiles sit below
+the summary, followed by the Connected mints list. Selection mode keeps bulk removal in the footer.
+The manager's mint list sits directly on the canvas, matching Discover/Add mint with 12-point
+vertical row padding and full-width, 2-point `$borderColor` separators at 0.3 opacity. Mint artwork
+stays 40 points with 12-point corners. Rows stay top-aligned, with the amount and navigation/selection
+control on the right. Connection text lives in the mint sheet; a muted warning icon beside the name
+marks a failed connection check only while the device is online and no check is running.
+Bulk-selection controls remain available.
+There are 8 points between the Home action icon and label, 16 points between Home actions and a matching
+16-point gap before the mint
+panel.
+Expanded Home reserves the tab bar's height, safe inset and top padding plus 16 points of
+clearance below the action row; the action row does not shrink.
+Connected mints share one `$buttonDefaultSecondary` panel with 16-point corners and
 horizontal padding, circular 40-point artwork and 56-point minimum rows. Names and amounts use
 14-point medium text, and hostnames use 11-point muted text. All actions retain at
 least 48-point touch targets; enlarged system text can grow the balance and list naturally.
@@ -154,6 +177,8 @@ is absent. Settings retains the fiat-currency picker and removes the redundant D
 unit toggle. The Home-only visibility guard does not change other currency controls.
 
 Home keeps the balance, Scan/Transfer/Receive/Send actions, and connected mints together in that order.
+Single and bulk mint removal allow funded mints after a funds-loss confirmation. Pending payments,
+unfinished ecash and recovery activity remain protected; confirmation rechecks persisted state.
 Home's mints use a grouped neutral panel with 40-point artwork, compact 14-point row text
 and no separators. A small green circle with a check follows the active mint's name. Visible zero
 balances use `$gray10`; hidden balances retain a uniform color. The header mint selector

@@ -1,10 +1,8 @@
 import React from 'react';
 import { ArrowRightLeft, RefreshCw } from '~/shared/icons';
-import { XStack, YStack } from 'tamagui';
+import { XStack } from 'tamagui';
 import { appSpacing } from '~/shared/theme/appearance';
-import { BUICard } from '~/shared/ui/BUI/BUICard';
-import { MintText } from './MintUI';
-import { hapticService } from '~/services/platform/hapticService';
+import { ActionTile } from '~/shared/ui/ActionTile';
 
 export function MintQuickActions({
   onTransfer,
@@ -23,52 +21,22 @@ export function MintQuickActions({
   return (
     <XStack gap={appSpacing.compact}>
       {onTransfer && (
-        <YStack flex={1}>
-          <BUICard
-            inset={0}
-            onPress={() => {
-              hapticService.selection();
-              onTransfer();
-            }}
-            disabled={transferDisabled}
-            label="Transfer funds"
-          >
-            <YStack
-              minHeight={72}
-              py={appSpacing.gap}
-              gap={appSpacing.small}
-              items="center"
-              justify="center"
-            >
-              <ArrowRightLeft size={22} color="$color" />
-              <MintText kind="label2">Transfer</MintText>
-            </YStack>
-          </BUICard>
-        </YStack>
+        <ActionTile
+          label="Transfer"
+          accessibilityLabel="Transfer funds"
+          icon={ArrowRightLeft}
+          onPress={onTransfer}
+          disabled={transferDisabled}
+        />
       )}
       {onRestore && (
-        <YStack flex={1}>
-          <BUICard
-            inset={0}
-            onPress={() => {
-              hapticService.selection();
-              onRestore();
-            }}
-            disabled={restoreDisabled || restoring}
-            label="Restore funds"
-          >
-            <YStack
-              minHeight={72}
-              py={appSpacing.gap}
-              gap={appSpacing.small}
-              items="center"
-              justify="center"
-            >
-              <RefreshCw size={22} color="$color" />
-              <MintText kind="label2">{restoring ? 'Restoring…' : 'Restore'}</MintText>
-            </YStack>
-          </BUICard>
-        </YStack>
+        <ActionTile
+          label={restoring ? 'Restoring…' : 'Restore'}
+          accessibilityLabel="Restore funds"
+          icon={RefreshCw}
+          onPress={onRestore}
+          disabled={restoreDisabled || restoring}
+        />
       )}
     </XStack>
   );

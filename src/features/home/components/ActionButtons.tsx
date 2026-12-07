@@ -66,7 +66,7 @@ export default React.memo(function ActionButtons() {
 
   return (
     <>
-      <XStack gap={appSpacing.compact} items="stretch" width="100%">
+      <XStack gap={appSpacing.page} items="stretch" width="100%" flexShrink={0}>
         <HomeAction
           label="Scan"
           accessibilityLabel="Scan QR code"

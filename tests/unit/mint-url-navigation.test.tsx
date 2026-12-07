@@ -37,6 +37,9 @@ let mockMintMetadata: Record<string, Record<string, unknown>> = {};
 let mockMintErrors: Record<string, Error> = {};
 let mockDeviceOffline = false;
 let mockHideBalance = false;
+let mockPrimaryCurrency: 'SATS' | 'FIAT' = 'SATS';
+let mockSecondaryCurrency = 'NONE';
+let mockBitcoinPrice: number | undefined;
 const mockRecheckMint = jest.fn();
 const mockRefreshDiscovery = jest.fn(async () => ({}));
 const mockInvalidateQueries = jest.fn();
@@ -84,7 +87,9 @@ jest.mock('@tanstack/react-query', () => ({
           ? mockMintMetadata[queryKey[1]]
           : queryKey[0] === 'mint-removal'
             ? mockRemovalEligibility
-            : undefined,
+            : queryKey[0] === 'bitcoinPrice' && mockBitcoinPrice
+              ? { price: mockBitcoinPrice }
+              : undefined,
     isLoading: false,
     refetch: mockRefreshDiscovery,
     error: queryKey[0] === 'mint-metadata' ? mockMintErrors[queryKey[1]] : undefined,
@@ -94,8 +99,8 @@ jest.mock('@tanstack/react-query', () => ({
 jest.mock('~/state/walletStore', () => ({ useWalletStore: require('zustand').create(() => ({})) }));
 jest.mock('~/state/settingsStore', () => ({
   useSettingsStore: () => ({
-    primaryCurrency: 'SATS',
-    secondaryCurrency: 'NONE',
+    primaryCurrency: mockPrimaryCurrency,
+    secondaryCurrency: mockSecondaryCurrency,
     hideBalance: mockHideBalance,
   }),
 }));
@@ -118,7 +123,6 @@ jest.mock('~/shared/ui/AppBottomSheet', () => ({
   }),
 }));
 jest.mock('~/shared/hooks/useOfflineStatus', () => ({ useOfflineStatus: () => mockDeviceOffline }));
-jest.mock('~/services/wallet/currencyService', () => ({ currencyService: {} }));
 jest.mock('~/services/api/bitcoinService', () => ({ bitcoinService: {} }));
 jest.mock('~/services/api/mintRecommendationService', () => ({ mintRecommendationService: {} }));
 jest.mock('~/storage/sqlite/sqliteStorage', () => ({ sqliteStorage: {} }));
@@ -186,6 +190,9 @@ beforeEach(() => {
   mockMintErrors = {};
   mockDeviceOffline = false;
   mockHideBalance = false;
+  mockPrimaryCurrency = 'SATS';
+  mockSecondaryCurrency = 'NONE';
+  mockBitcoinPrice = undefined;
   mockCheckingMints = [];
   mockRemovalEligibility = {};
   mockRemoveConnected.mockResolvedValue({ removed: [], blocked: {} });
@@ -543,12 +550,7 @@ it('manages all mint balances, including untrusted mints, separately from discov
   );
   await act(async () => row.props.onPress());
   expect(mockOpenMint).toHaveBeenCalledWith(mintUrl);
-  await act(async () =>
-    tree.root
-      .findAllByType('AppButton' as any)
-      .find((button) => button.props.children === 'Add mint')!
-      .props.onPress(),
-  );
+  await act(async () => tree.root.findByProps({ accessibilityLabel: 'Add mint' }).props.onPress());
   expect(mockPush).toHaveBeenLastCalledWith('/(modals)/add-mint');
   expect(tree.root.findAllByProps({ children: 'Discover mints' })).toHaveLength(0);
 });
@@ -568,7 +570,89 @@ it('keeps balances hidden in the Mints manager', async () => {
   expect(tree.root.findAllByType('Text' as any).map((node) => node.props.children)).not.toContain(
     '42 sat',
   );
+  expect(tree.root.findByProps({ testID: 'mints-total-primary' }).props.children).toBe('****');
 });
+
+it('shows the total balance above Transfer and Add mint, followed by the mint list', async () => {
+  useWalletStore.setState({
+    mints: [
+      { mintUrl: 'https://one.example', trusted: true },
+      { mintUrl: 'https://two.example', trusted: true },
+    ],
+    balances: { 'https://one.example': 42, 'https://two.example': 100 },
+    isRestoring: false,
+  });
+  await act(async () => {
+    tree = create(<MintsScreen />);
+  });
+  const summary = tree.root.findByProps({ testID: 'mints-balance-actions' });
+  expect(summary.findByProps({ testID: 'mints-total-primary' }).props.children).toBe('142 sat');
+  const actions = summary
+    .findAllByType('AppPressable' as any)
+    .filter(
+      (node) =>
+        node.props.accessibilityLabel === 'Transfer' ||
+        node.props.accessibilityLabel === 'Add mint',
+    );
+  expect(actions.map((node) => node.props.accessibilityLabel)).toEqual(['Transfer', 'Add mint']);
+  await act(async () => actions[0].props.onPress());
+  expect(mockPush).toHaveBeenCalledWith('/(modals)/swap');
+  await act(async () => actions[1].props.onPress());
+  expect(mockPush).toHaveBeenLastCalledWith('/(modals)/add-mint');
+  const nodes = tree.root.findAll(() => true);
+  const firstMint = tree.root.findByProps({ accessibilityLabel: 'Manage one.example, 42 sat' });
+  expect(nodes.indexOf(summary)).toBeLessThan(nodes.indexOf(firstMint));
+  expect(
+    tree.root
+      .findAllByType('AppButton' as any)
+      .filter((node) => node.props.children === 'Add mint'),
+  ).toHaveLength(0);
+});
+
+it.each(['SATS', 'FIAT'] as const)(
+  'keeps the small total summary in the saved %s display order',
+  async (primary) => {
+    mockPrimaryCurrency = primary;
+    mockSecondaryCurrency = 'USD';
+    mockBitcoinPrice = 100000;
+    useWalletStore.setState({ balances: { mint: 10000 } });
+    await act(async () => {
+      tree = create(<MintsScreen />);
+    });
+    const primaryAmount = () =>
+      tree.root.findByProps({ testID: 'mints-total-primary' }).props.children;
+    const secondaryAmount = () =>
+      tree.root.findByProps({ testID: 'mints-total-secondary' }).props.children;
+    expect(primaryAmount()).toBe(primary === 'SATS' ? '10,000 sat' : '$10.00');
+    expect(secondaryAmount()).toBe(primary === 'SATS' ? '$10.00' : '10,000 sat');
+    mockHideBalance = true;
+    await act(async () => tree.update(<MintsScreen />));
+    expect(primaryAmount()).toBe('****');
+    expect(secondaryAmount()).toBe('****');
+  },
+);
+
+it.each([false, true])(
+  'shows a mint warning for a failed check only when the device is online (offline: %s)',
+  async (offline) => {
+    const mintUrl = 'https://unreachable.example';
+    mockDeviceOffline = offline;
+    mockMintErrors[mintUrl] = new Error('Connection failed');
+    useWalletStore.setState({
+      mints: [{ mintUrl, name: 'Unreachable mint', trusted: true }],
+      balances: { [mintUrl]: 42 },
+    });
+    await act(async () => {
+      tree = create(<MintsScreen />);
+    });
+    const row = tree.root.findByProps({ accessibilityLabel: 'Manage Unreachable mint, 42 sat' });
+    expect(row.findAllByType('AlertTriangle' as any)).toHaveLength(offline ? 0 : 1);
+    const labels = row.findAllByType('Text' as any).map((node) => node.props.children);
+    expect(labels).not.toEqual(expect.arrayContaining(['Online']));
+    expect(labels).not.toEqual(expect.arrayContaining(['Device offline']));
+    expect(labels).not.toEqual(expect.arrayContaining(['Unreachable']));
+  },
+);
 
 it('refreshes both wallet data and connection status from the manager', async () => {
   await act(async () => {
@@ -938,14 +1022,16 @@ it.each([false, true])(
   async (partial) => {
     const empty = 'https://empty.example';
     const funded = 'https://funded.example';
+    const pending = 'https://pending.example';
     useWalletStore.setState({
       mints: [
         { mintUrl: empty, name: 'Empty mint', trusted: true },
         { mintUrl: funded, name: 'Funded mint', trusted: true },
+        { mintUrl: pending, name: 'Pending mint', trusted: true },
       ],
       balances: { [empty]: 0, [funded]: 10 },
     });
-    mockRemovalEligibility = { [empty]: null, [funded]: 'funds' };
+    mockRemovalEligibility = { [empty]: null, [funded]: null, [pending]: 'pending' };
     await act(async () => {
       tree = create(<MintsScreen />);
     });
@@ -964,7 +1050,8 @@ it.each([false, true])(
     await act(async () => row('Empty mint').props.onPress());
     expect(row('Empty mint').props.accessibilityState.checked).toBe(true);
     await act(async () => row('Funded mint').props.onPress());
-    expect(row('Funded mint').props.accessibilityState.checked).toBe(false);
+    expect(row('Funded mint').props.accessibilityState.checked).toBe(true);
+    expect(row('Pending mint').props.disabled).toBe(true);
     expect(mockPush).not.toHaveBeenCalled();
     const clear = tree.root
       .findAllByType('AppButton' as any)
@@ -977,11 +1064,20 @@ it.each([false, true])(
     await act(async () => selectAll.props.onPress());
     const review = tree.root
       .findAllByType('AppButton' as any)
-      .find((node) => node.props.children === 'Remove selected (1)')!;
+      .find((node) => node.props.children === 'Remove selected (2)')!;
     await act(async () => review.props.onPress());
     expect(mockRemoveConnected).not.toHaveBeenCalled();
+    expect(
+      tree.root
+        .findAllByType('Text' as any)
+        .some((node) =>
+          String(node.props.children).includes('Any funds in these mints will be deleted'),
+        ),
+    ).toBe(true);
     mockRemoveConnected.mockResolvedValue(
-      partial ? { removed: [], blocked: { [empty]: 'funds' } } : { removed: [empty], blocked: {} },
+      partial
+        ? { removed: [funded], blocked: { [empty]: 'pending' } }
+        : { removed: [empty, funded], blocked: {} },
     );
     await act(async () =>
       tree.root
@@ -989,8 +1085,8 @@ it.each([false, true])(
         .find((node) => node.props.children === 'Confirm removal')!
         .props.onPress(),
     );
-    expect(mockRemoveConnected).toHaveBeenCalledWith([empty]);
-    expect(hapticService.selection).toHaveBeenCalledTimes(3);
+    expect(mockRemoveConnected).toHaveBeenCalledWith([empty, funded], { allowFunds: true });
+    expect(hapticService.selection).toHaveBeenCalledTimes(4);
     expect(hapticService.completion).toHaveBeenCalledTimes(partial ? 0 : 1);
     expect(hapticService.review).toHaveBeenCalledTimes(partial ? 1 : 0);
     expect(mockPush).not.toHaveBeenCalled();

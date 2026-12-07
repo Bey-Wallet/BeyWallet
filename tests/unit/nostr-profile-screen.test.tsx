@@ -12,6 +12,7 @@ let mockNavigationIndex = 1;
 let mockCanGoBack = true;
 let mockNpub = 'npub1full-public-key-fixture';
 let mockStatus = 'verified';
+let mockNip05: string | null = 'alice@bey.cash';
 let mockLookupLoading = false;
 let mockTab = 'ecash';
 let mockLightningEnabled = false;
@@ -53,7 +54,7 @@ jest.mock('~/state/lightningAddressStore', () => ({
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 34 }) }));
 jest.mock('~/shared/hooks/useNip05Lookup', () => ({
   useNip05Lookup: () => ({
-    nip05: 'alice@bey.cash',
+    nip05: mockNip05,
     status: mockStatus,
     loading: mockLookupLoading,
     refresh: mockRefresh,
@@ -157,6 +158,7 @@ const activePage = () =>
 beforeEach(() => {
   mockNpub = 'npub1full-public-key-fixture';
   mockStatus = 'verified';
+  mockNip05 = 'alice@bey.cash';
   mockLookupLoading = false;
   mockNavigationIndex = 1;
   mockCanGoBack = true;
@@ -184,6 +186,7 @@ it('keeps the full QR and copy payload without extra request actions', async () 
   expect(qr.props.logo).toBeUndefined();
   expect(qr.props.color).toBe('#000000');
   expect(qr.props.backgroundColor).toBe('#FFFFFF');
+  expect(qr.props.dotShape).toBe('rounded-square');
   expect(
     activePage()
       .findByType('Table' as any)
@@ -222,18 +225,48 @@ it('keeps the full QR and copy payload without extra request actions', async () 
   expect(Clipboard.setStringAsync).toHaveBeenCalledWith(mockNpub);
 });
 
-it('never advertises a stale address when lookup fails and still shares the public key', async () => {
+it.each(['idle', 'loading', 'error', 'not_found'])(
+  'shows the saved username without a verification badge when lookup is %s',
+  async (status) => {
+    mockStatus = status;
+    mockLookupLoading = status === 'loading';
+    await act(async () => {
+      tree = create(<NostrProfileScreen />);
+    });
+    expect(
+      activePage()
+        .findAllByType('Text' as any)
+        .map((node) => textContent(node.props.children)),
+    ).toContain('alice@bey.cash');
+    expect(activePage().findAllByType('Badge' as any)).toHaveLength(0);
+    expect(activePage().findAllByProps({ testID: 'username-status' })).toHaveLength(0);
+    await act(async () =>
+      tree.root.findByProps({ accessibilityLabel: 'Copy Nostr address' }).props.onPress(),
+    );
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith('alice@bey.cash');
+  },
+);
+
+it('keeps sharing the public key when the saved username cannot be verified', async () => {
   mockStatus = 'error';
   const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction });
   await act(async () => {
     tree = create(<NostrProfileScreen settingsMode />);
   });
   expect(activePage().findAllByType('Badge' as any)).toHaveLength(0);
-  expect(tree.root.findAllByProps({ accessibilityLabel: 'Copy Nostr address' })).toHaveLength(0);
   await act(async () =>
     tree.root.findByProps({ accessibilityLabel: 'Share ecash address' }).props.onPress(),
   );
   expect(share).toHaveBeenCalledWith({ message: mockNpub });
+});
+
+it('offers a retry when lookup fails without a saved username', async () => {
+  mockNip05 = null;
+  mockStatus = 'error';
+  await act(async () => {
+    tree = create(<NostrProfileScreen />);
+  });
+  expect(tree.root.findAllByProps({ accessibilityLabel: 'Copy Nostr address' })).toHaveLength(0);
   tree.root.findByProps({ accessibilityLabel: 'Retry NIP-05 lookup' }).props.onPress();
   expect(mockRefresh).toHaveBeenCalled();
 });
@@ -315,6 +348,7 @@ it('hides the Lightning QR before setup and keeps accessible tabs', async () => 
 });
 
 it('keeps username navigation in the originating settings stack', async () => {
+  mockNip05 = null;
   mockStatus = 'not_found';
   await act(async () => {
     tree = create(<NostrProfileScreen settingsMode />);
@@ -329,6 +363,7 @@ it('keeps username navigation in the originating settings stack', async () => {
 it.each([false, true])(
   'keeps the QR before username claim/loading (loading=%s)',
   async (loading) => {
+    mockNip05 = null;
     mockStatus = 'not_found';
     mockLookupLoading = loading;
     await act(async () => {

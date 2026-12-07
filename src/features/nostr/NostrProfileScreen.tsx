@@ -206,7 +206,7 @@ export default function NostrProfileScreen({ settingsMode = false }: { settingsM
                         size={qrSize}
                         color={appColors.light.text}
                         backgroundColor={appColors.light.canvas}
-                        dotShape="circle"
+                        dotShape="rounded-square"
                         finderStyle="rounded"
                       />
                     ) : (
@@ -221,7 +221,7 @@ export default function NostrProfileScreen({ settingsMode = false }: { settingsM
                 </View>
               </>
             )}
-            {!isLightning && !verified && (
+            {!isLightning && !nip05 && (
               <YStack testID="username-status" gap={appSpacing.compact} items="center" width="100%">
                 {loading ? (
                   <Spinner size="small" />
@@ -259,7 +259,7 @@ export default function NostrProfileScreen({ settingsMode = false }: { settingsM
           {((copyValue && canShare) ||
             (isLightning && lightning.loaded && lightning.pending.length > 0)) && (
             <ListTable testID="address-copy-card">
-              {!isLightning && verified && (
+              {!isLightning && !!nip05 && (
                 <ListTableRow
                   label="Address"
                   hideLabel
@@ -277,7 +277,7 @@ export default function NostrProfileScreen({ settingsMode = false }: { settingsM
                       >
                         {highlightAddressDomain(nip05!)}
                       </Text>
-                      <Nip05VerifiedBadge size={14} />
+                      {verified && <Nip05VerifiedBadge size={14} />}
                     </XStack>
                   }
                   rightContent={

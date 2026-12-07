@@ -132,8 +132,8 @@ export default function ReceiveModeSelector({
                   </XStack>
                   <XStack items="center" justify="center">
                     {isActive ? (
-                      <View bg="$accentColor" p="$1.5" rounded={999}>
-                        <Check size={14} color="$onAccent" strokeWidth={3} />
+                      <View bg="$accentBackground" p="$1.5" rounded={999}>
+                        <Check size={14} color="$accentForeground" strokeWidth={3} />
                       </View>
                     ) : undefined}
                   </XStack>

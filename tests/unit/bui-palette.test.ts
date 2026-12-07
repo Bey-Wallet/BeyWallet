@@ -113,13 +113,13 @@ it.each(['light', 'dark'] as const)(
 );
 
 it.each(['light', 'dark'] as const)(
-  'keeps purple accent opt-in and consistent across wallet and BUI in %s',
+  'keeps the blue button accent consistent across wallet and BUI in %s',
   (appearance) => {
     const c = getBUITheme(appearance);
     const wallet = createAppColorTheme(appearance);
     const bui = createBUITamaguiTheme(appearance);
     const buttons: Record<string, string> = buttonThemes[appearance];
-    expect(c.buttons.Accent).toEqual(['#8A5CF5', c.raised, '#7848E0', '#FFFFFF']);
+    expect(c.buttons.Accent).toEqual(['#4EA8FF', c.raised, '#3F91E0', '#FFFFFF']);
     for (const theme of [wallet, bui]) {
       expect(theme.primaryColor).toBe(c.primary);
       expect(theme.accentBackground).toBe(c.buttons.Accent[0]);

@@ -1,17 +1,29 @@
 import { removeConnectedMints } from '~/services/wallet/connectedMintRemoval';
 
 const mockRemove = jest.fn();
+const mockInspect = jest.fn();
+const mockDestructiveRemove = jest.fn();
 const mockRelease = jest.fn();
 const mockDrain = jest.fn();
 const mockEmit = jest.fn();
 jest.mock('~/storage/sqlite/repositories/ConnectedMintRemovalRepository', () => ({
-  ConnectedMintRemovalRepository: jest.fn(() => ({ removeIfEmpty: mockRemove })),
+  ConnectedMintRemovalRepository: jest.fn(() => ({
+    removeIfEmpty: mockRemove,
+    inspect: mockInspect,
+  })),
 }));
 jest.mock('~/services/wallet/initService', () => ({
   initService: { getRepo: () => ({ db: {} }) },
 }));
 jest.mock('~/services/wallet/recoveryCoordinator', () => ({
-  recoveryCoordinator: { beginLifecycle: () => mockRelease, drainBackground: () => mockDrain() },
+  recoveryCoordinator: {
+    beginLifecycle: () => mockRelease,
+    drainBackground: () => mockDrain(),
+    has: () => false,
+  },
+}));
+jest.mock('~/services/wallet/mintManager', () => ({
+  mintManager: { removeMint: (...args: unknown[]) => mockDestructiveRemove(...args) },
 }));
 jest.mock('~/services/wallet/plugins/ChangePreparationPlugin', () => ({
   getChangeServices: () => ({ eventBus: { emit: (...args: unknown[]) => mockEmit(...args) } }),
@@ -20,6 +32,8 @@ jest.mock('~/services/wallet/plugins/ChangePreparationPlugin', () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockRemove.mockReset().mockResolvedValue(null);
+  mockInspect.mockReset().mockResolvedValue(null);
+  mockDestructiveRemove.mockReset().mockResolvedValue(undefined);
   mockDrain.mockReset().mockResolvedValue(undefined);
   mockEmit.mockReset().mockResolvedValue(undefined);
 });
@@ -50,6 +64,44 @@ it('keeps connections whose state cannot be verified', async () => {
   expect(await removeConnectedMints(['https://unknown.example'])).toEqual({
     removed: [],
     blocked: { 'https://unknown.example': 'unknown' },
+  });
+  expect(mockEmit).not.toHaveBeenCalled();
+  expect(mockRelease).toHaveBeenCalledTimes(1);
+});
+
+it('removes confirmed funded mints only after rechecking pending activity', async () => {
+  mockRemove.mockResolvedValueOnce('funds').mockResolvedValueOnce(null);
+  expect(
+    await removeConnectedMints(['https://funded.example', 'https://empty.example'], {
+      allowFunds: true,
+    }),
+  ).toEqual({ removed: ['https://funded.example', 'https://empty.example'], blocked: {} });
+  expect(mockInspect).toHaveBeenCalledWith('https://funded.example', true);
+  expect(mockDestructiveRemove).toHaveBeenCalledTimes(1);
+  expect(mockDestructiveRemove).toHaveBeenCalledWith('https://funded.example');
+  expect(mockRelease).toHaveBeenCalledTimes(1);
+});
+
+it.each(['pending', 'unclaimed', 'recovery', 'unknown'])(
+  'keeps funded mints with %s activity even after funds-loss confirmation',
+  async (reason) => {
+    mockRemove.mockResolvedValue('funds');
+    mockInspect.mockResolvedValue(reason);
+    expect(await removeConnectedMints(['https://funded.example'], { allowFunds: true })).toEqual({
+      removed: [],
+      blocked: { 'https://funded.example': reason },
+    });
+    expect(mockDestructiveRemove).not.toHaveBeenCalled();
+    expect(mockEmit).not.toHaveBeenCalled();
+  },
+);
+
+it('keeps a funded mint if destructive removal fails', async () => {
+  mockRemove.mockResolvedValue('funds');
+  mockDestructiveRemove.mockRejectedValue(new Error('Failed to remove'));
+  expect(await removeConnectedMints(['https://funded.example'], { allowFunds: true })).toEqual({
+    removed: [],
+    blocked: { 'https://funded.example': 'unknown' },
   });
   expect(mockEmit).not.toHaveBeenCalled();
   expect(mockRelease).toHaveBeenCalledTimes(1);

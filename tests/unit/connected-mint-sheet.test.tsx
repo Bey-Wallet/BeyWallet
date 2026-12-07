@@ -194,6 +194,18 @@ it.each(['onTransfer', 'onRecover', 'onDetails'] as const)(
     );
   },
 );
+it('keeps Transfer available for an empty mint and preserves its navigation', async () => {
+  useWalletStore.setState({ balances: { [mockUrl]: 0 } });
+  await render();
+  expect(props().transferDisabled).toBe(false);
+  await act(async () => props().onTransfer());
+  await act(async () => tree.root.findByType('Sheet' as any).props.onClose());
+  expect(mockPush).toHaveBeenCalledWith({
+    pathname: '/(modals)/swap',
+    params: { sourceMintUrl: mockUrl },
+  });
+});
+
 it('saves a trimmed nickname in the header without navigating', async () => {
   await render();
   await act(async () => props().onRename());

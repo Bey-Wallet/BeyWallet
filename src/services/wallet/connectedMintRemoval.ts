@@ -30,7 +30,8 @@ export async function inspectConnectedMints(urls: string[], { allowFunds = false
   return result;
 }
 
-export async function removeConnectedMints(urls: string[]) {
+/** allowFunds is reserved for removal after an explicit funds-loss confirmation. */
+export async function removeConnectedMints(urls: string[], { allowFunds = false } = {}) {
   const release = recoveryCoordinator.beginLifecycle();
   const removed: string[] = [];
   const blocked: Record<string, MintRemovalBlock> = {};
@@ -42,7 +43,15 @@ export async function removeConnectedMints(urls: string[]) {
     const { eventBus } = getChangeServices();
     for (const url of new Set(urls)) {
       try {
-        const reason = await repo.removeIfEmpty(url);
+        let reason = await repo.removeIfEmpty(url);
+        if (reason === 'funds' && allowFunds) {
+          reason = recoveryCoordinator.has(url) ? 'recovery' : await repo.inspect(url, true);
+          if (!reason) {
+            // Match the existing confirmed funded-removal path in Mint Details and its sheet.
+            const { mintManager } = require('./mintManager') as typeof import('./mintManager');
+            await mintManager.removeMint(url);
+          }
+        }
         if (reason) {
           blocked[url] = reason;
           continue;

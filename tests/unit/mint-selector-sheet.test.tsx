@@ -285,7 +285,7 @@ it('shows the row spinner until the switch commits, then a selection check befor
   expect(row(b).props.accessibilityState.selected).toBe(true);
   expect(row(b).findAllByType('Spinner' as any)).toHaveLength(0);
   expect(row(b).findByType('Check' as any).props).toMatchObject({
-    color: '$buttonDefaultPrimary',
+    color: '$accentText',
     strokeWidth: 2,
   });
   expect(mockDismiss).not.toHaveBeenCalled();

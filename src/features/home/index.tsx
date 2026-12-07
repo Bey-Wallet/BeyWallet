@@ -74,9 +74,15 @@ export function HomeTabScreen() {
   const [refreshing, setRefreshing] = React.useState(false);
   const [viewportHeight, setViewportHeight] = React.useState(0);
   const walletExpanded = useSettingsStore((state) => state.homeExpanded);
+  // Account for the full tab overlay, page top padding and clearance below the actions.
   const expandedHeight = Math.max(
     0,
-    viewportHeight - appDimensions.bar - insets.bottom - appSpacing.page,
+    viewportHeight -
+      appDimensions.bar -
+      insets.bottom -
+      appSpacing.tiny -
+      appSpacing.page -
+      appSpacing.page,
   );
   const homePaging = useHomePageScroll(walletExpanded);
   const [showStatus, setShowStatus] = React.useState<StatusType>(null);
@@ -162,7 +168,7 @@ export function HomeTabScreen() {
         flex={1}
         opacity={walletExpanded && viewportHeight <= 0 ? 0 : 1}
         items="center"
-        gap={appSpacing.group}
+        gap={appSpacing.page}
         px={appSpacing.page}
         pt={appSpacing.page}
         pb={appDimensions.bar + insets.bottom + appSpacing.group}

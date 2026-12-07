@@ -9,12 +9,7 @@ export function ExpandableWallet({ availableHeight }: { availableHeight: number 
   const expanded = useSettingsStore((state) => state.homeExpanded);
 
   return (
-    <YStack
-      testID="expandable-wallet"
-      width="100%"
-      height={expanded ? availableHeight : undefined}
-      pb={expanded ? '$2' : undefined}
-    >
+    <YStack testID="expandable-wallet" width="100%" height={expanded ? availableHeight : undefined}>
       <YStack
         testID="balance-area"
         flex={expanded ? 1 : undefined}

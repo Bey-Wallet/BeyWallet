@@ -13,10 +13,10 @@ import {
 } from '~/shared/icons';
 import { XStack, YStack } from 'tamagui';
 import { AppPressable } from '~/shared/ui/AppPressable';
+import { ActionTile } from '~/shared/ui/ActionTile';
 import { AppText } from '~/shared/ui/AppText';
 import { HeaderIconButton } from '~/shared/ui/HeaderIconButton';
 import { appSpacing } from '~/shared/theme/appearance';
-import { hapticService } from '~/services/platform/hapticService';
 import { SettingsGroup, SettingsRow } from '~/features/settings/components/SettingsLayout';
 
 export interface ConnectedMintSheetViewProps {
@@ -53,40 +53,6 @@ export interface ConnectedMintSheetViewProps {
 
 /** The approved layout is shared by the live sheet and its isolated BUI preview. */
 export function ConnectedMintSheetView(props: ConnectedMintSheetViewProps) {
-  const action = (title: string, icon: React.ReactNode, onPress: () => void, disabled = false) => (
-    <YStack flex={1}>
-      <AppPressable
-        accessibilityRole="button"
-        accessibilityLabel={title}
-        accessibilityState={{ disabled: !!(disabled || props.busy) }}
-        minHeight={72}
-        bg="$gray2"
-        rounded="$6"
-        overflow="hidden"
-        pressStyle={{ bg: '$gray3' }}
-        opacity={disabled || props.busy ? 0.48 : 1}
-        onPress={() => {
-          if (disabled || props.busy) return;
-          hapticService.selection();
-          onPress();
-        }}
-        disabled={disabled || props.busy}
-      >
-        <YStack
-          minHeight={72}
-          py={appSpacing.gap}
-          gap={appSpacing.small}
-          items="center"
-          justify="center"
-        >
-          {icon}
-          <AppText variant="label2" fontWeight="600">
-            {title}
-          </AppText>
-        </YStack>
-      </AppPressable>
-    </YStack>
-  );
   return (
     <>
       <XStack
@@ -190,19 +156,19 @@ export function ConnectedMintSheetView(props: ConnectedMintSheetViewProps) {
           </YStack>
         </XStack>
         <XStack gap={appSpacing.compact} items="stretch" width="100%">
-          {action(
-            'Transfer',
-            <ArrowRightLeft size={22} color="$color" />,
-            props.onTransfer,
-            props.transferDisabled,
-          )}
-          {action(
-            'Recover',
-            <RefreshCw size={22} color="$color" />,
-            props.onRecover,
-            props.recoverDisabled,
-          )}
-          {action('QR', <QrCode size={22} color="$color" />, props.onQr)}
+          <ActionTile
+            label="Transfer"
+            icon={ArrowRightLeft}
+            onPress={props.onTransfer}
+            disabled={!!(props.transferDisabled || props.busy)}
+          />
+          <ActionTile
+            label="Recover"
+            icon={RefreshCw}
+            onPress={props.onRecover}
+            disabled={!!(props.recoverDisabled || props.busy)}
+          />
+          <ActionTile label="QR" icon={QrCode} onPress={props.onQr} disabled={!!props.busy} />
         </XStack>
         <SettingsGroup>
           <XStack

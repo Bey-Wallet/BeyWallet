@@ -121,9 +121,12 @@ it('never exposes collapsed Home before viewport measurement, including when rem
         nativeEvent: { layout: { height: 800 } },
       }),
     );
-    const expected = 800 - appDimensions.bar - 20 - appSpacing.page;
+    const expected = 800 - appDimensions.bar - 20 - appSpacing.tiny - 2 * appSpacing.page;
     expect(content().props.opacity).toBe(1);
     expect(wallet().props.height).toBe(expected);
+    // Page top padding plus the expanded wallet must leave clearance above the tab overlay.
+    const tabTop = 800 - appDimensions.bar - 20 - appSpacing.tiny;
+    expect(appSpacing.page + wallet().props.height).toBe(tabTop - appSpacing.page);
     expect(tree.root.findByProps({ testID: 'home-mint-page' }).props.minHeight).toBe(expected);
     await act(async () => tree.unmount());
   }
