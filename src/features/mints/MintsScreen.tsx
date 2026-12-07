@@ -3,7 +3,15 @@ import { useConnectedMintSheet } from './hooks/useConnectedMintSheet';
 import React, { useEffect, useRef, useState } from 'react';
 import { RefreshControl } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { Check, ChevronRight, ListChecks, Plus, Trash2 } from '~/shared/icons';
+import {
+  AlertTriangle,
+  ArrowRightLeft,
+  Check,
+  ChevronRight,
+  ListChecks,
+  Plus,
+  Trash2,
+} from '~/shared/icons';
 import { ScrollView, Separator, XStack, YStack } from 'tamagui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -11,6 +19,7 @@ import { AppButton } from '~/shared/ui/AppButton';
 import { HeaderIconButton } from '~/shared/ui/HeaderIconButton';
 import { AppPressable } from '~/shared/ui/AppPressable';
 import { AppText } from '~/shared/ui/AppText';
+import { ActionTile } from '~/shared/ui/ActionTile';
 import { MintImage } from '~/shared/ui/RemoteImage';
 import { Spinner } from '~/shared/ui/Spinner';
 import { paymentAmounts } from '~/shared/ui/PaymentAmount';
@@ -20,7 +29,7 @@ import { bitcoinService } from '~/services/api/bitcoinService';
 import type { MintInfo } from '~/services/wallet';
 import { useWalletStore } from '~/state/walletStore';
 import { useSettingsStore } from '~/state/settingsStore';
-import { appSpacing } from '~/shared/theme/appearance';
+import { appDimensions, appRadii, appSpacing } from '~/shared/theme/appearance';
 import AppBottomSheet, { type AppBottomSheetRef } from '~/shared/ui/AppBottomSheet';
 import { BUICheckboxVisual } from '~/shared/ui/BUI/BUISelectionControl';
 import { useSettingsBusy } from '~/features/settings/hooks/useSettingsBusy';
@@ -58,22 +67,14 @@ function MintRow({
     /* Keep legacy URLs readable. */
   }
   const name = mint.nickname || mint.name || metadataText(info?.name) || hostname;
-  const status = offline
-    ? 'Device offline'
-    : isFetching
-      ? 'Checking…'
-      : error
-        ? 'Unreachable'
-        : info
-          ? 'Online'
-          : 'Status unavailable';
+  const connectionFailed = !offline && !isFetching && !!error;
   return (
     <AppPressable
-      minHeight={76}
-      p="$3"
+      minHeight={appDimensions.row}
+      py={appSpacing.gap}
       flexDirection="row"
-      items="center"
-      gap="$3"
+      items="flex-start"
+      gap={appSpacing.compact}
       accessibilityRole={selecting ? 'checkbox' : 'button'}
       accessibilityState={{
         checked: selecting ? checked : undefined,
@@ -85,6 +86,11 @@ function MintRow({
           : `Manage ${name}, ${amount}${mint.trusted ? '' : ', not trusted'}`
       }
       disabled={disabled || (selecting && !!blocked)}
+      accessibilityHint={
+        connectionFailed
+          ? 'Mint connection check failed. Open the mint for connection details.'
+          : undefined
+      }
       pressStyle={{ bg: '$gray3' }}
       onPress={onPress}
     >
@@ -98,36 +104,43 @@ function MintRow({
         }
         width={40}
         height={40}
-        rounded="$6"
+        borderRadius={appRadii.control}
         flexShrink={0}
       />
       <YStack flex={1} minWidth={0} gap="$1">
-        <AppText variant="label1" numberOfLines={1}>
-          {name}
-        </AppText>
+        <XStack items="center" gap={appSpacing.small}>
+          <AppText variant="label1" numberOfLines={1} flexShrink={1}>
+            {name}
+          </AppText>
+          {connectionFailed && <AlertTriangle size={14} color="$gray10" aria-hidden />}
+        </XStack>
         <AppText variant="body3" tone="secondary" numberOfLines={1}>
           {hostname}
         </AppText>
-        <AppText variant="body3" tone={!offline && error ? 'error' : 'secondary'}>
-          {blocked || status}
-          {!blocked && !mint.trusted ? ' · Not trusted' : ''}
-        </AppText>
+        {(blocked || !mint.trusted) && (
+          <AppText variant="body3" tone="secondary">
+            {blocked || 'Not trusted'}
+          </AppText>
+        )}
       </YStack>
-      <AppText
-        variant="label1"
-        textAlign="right"
-        flexShrink={1}
-        maxWidth="45%"
-        numberOfLines={1}
-        adjustsFontSizeToFit
-      >
-        {amount}
-      </AppText>
-      {selecting ? (
-        <BUICheckboxVisual checked={checked} disabled={disabled || !!blocked} />
-      ) : (
-        <ChevronRight size={20} color="$gray10" />
-      )}
+      <YStack items="flex-end" flexShrink={1} maxWidth="45%" gap="$1">
+        <XStack items="center" justify="flex-end" gap={appSpacing.compact}>
+          <AppText
+            variant="label1"
+            textAlign="right"
+            flexShrink={1}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {amount}
+          </AppText>
+          {selecting ? (
+            <BUICheckboxVisual checked={checked} disabled={disabled || !!blocked} />
+          ) : (
+            <ChevronRight size={20} color="$gray10" />
+          )}
+        </XStack>
+      </YStack>
     </AppPressable>
   );
 }
@@ -138,8 +151,16 @@ export default function MintsScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
-  const { mints, balances, isInitializing, isRefreshing, refreshMintList, refreshBalance } =
-    useWalletStore();
+  const {
+    mints,
+    balances,
+    hasBalanceSnapshot,
+    isInitializing,
+    isRefreshing,
+    isRestoring,
+    refreshMintList,
+    refreshBalance,
+  } = useWalletStore();
   const { primaryCurrency, secondaryCurrency, showBitcoinSymbol, hideBalance } = useSettingsStore();
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
@@ -212,6 +233,25 @@ export default function MintsScreen() {
     staleTime: 30000,
     enabled: secondaryCurrency !== 'NONE',
   });
+  const total = paymentAmounts(
+    Object.values(balances).reduce((sum, amount) => sum + (amount || 0), 0),
+    primaryCurrency,
+    secondaryCurrency,
+    showBitcoinSymbol,
+    price?.price,
+  );
+  const hasTotal = hasBalanceSnapshot || Object.keys(balances).length > 0 || mints.length === 0;
+  const totalPrimary = hideBalance
+    ? '****'
+    : hasTotal
+      ? (total.primary ?? total.secondary ?? '—')
+      : '—';
+  const totalSecondary =
+    secondaryCurrency !== 'NONE' && (hideBalance || (hasTotal && total.primary !== null))
+      ? hideBalance
+        ? '****'
+        : total.secondary
+      : null;
   return (
     <YStack flex={1} bg="$background">
       <Stack.Screen
@@ -236,7 +276,10 @@ export default function MintsScreen() {
       <ScrollView
         flex={1}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: appSpacing.page }}
+        contentContainerStyle={{
+          padding: appSpacing.page,
+          paddingBottom: insets.bottom + appSpacing.page,
+        }}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
@@ -253,10 +296,64 @@ export default function MintsScreen() {
         }
       >
         <YStack gap={appSpacing.page}>
-          <AppText tone="secondary">
+          <YStack testID="mints-balance-actions" gap={appSpacing.page} mb={appSpacing.page}>
+            <XStack
+              testID="mints-total-card"
+              bg="$gray2"
+              rounded="$6"
+              p={appSpacing.page}
+              gap={appSpacing.page}
+              items="center"
+              justify="space-between"
+            >
+              <AppText variant="body2" tone="secondary">
+                Total balance
+              </AppText>
+              <YStack flexShrink={1} minWidth={0} items="flex-end" gap={appSpacing.tiny}>
+                <AppText
+                  testID="mints-total-primary"
+                  variant="title3"
+                  fontWeight="500"
+                  textAlign="right"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
+                  {totalPrimary}
+                </AppText>
+                {!!totalSecondary && (
+                  <AppText
+                    testID="mints-total-secondary"
+                    variant="body2"
+                    tone="secondary"
+                    textAlign="right"
+                  >
+                    {totalSecondary}
+                  </AppText>
+                )}
+              </YStack>
+            </XStack>
+            <XStack gap={appSpacing.compact} items="stretch" width="100%">
+              <ActionTile
+                label="Transfer"
+                icon={ArrowRightLeft}
+                disabled={selecting || busy || isRestoring}
+                onPress={() => router.push('/(modals)/swap')}
+              />
+              <ActionTile
+                label="Add mint"
+                icon={Plus}
+                disabled={selecting || busy}
+                onPress={() => router.push('/(modals)/add-mint')}
+              />
+            </XStack>
+          </YStack>
+          <AppText
+            variant={selecting ? 'body2' : 'label1'}
+            tone={selecting ? 'secondary' : 'primary'}
+          >
             {selecting
               ? 'Select mints to remove. Mints with pending activity cannot be removed.'
-              : 'Each mint holds a separate balance. Tap a mint to manage it.'}
+              : 'Connected mints'}
           </AppText>
           {selecting && (
             <XStack items="center" justify="space-between">
@@ -290,7 +387,7 @@ export default function MintsScreen() {
               <AppText tone="secondary">Add a mint to start sending and receiving ecash.</AppText>
             </YStack>
           ) : (
-            <YStack bg="$gray2" rounded="$6" overflow="hidden">
+            <YStack testID="connected-mints-list">
               {mints.map((mint, index) => {
                 const values = paymentAmounts(
                   balances[mint.mintUrl] ?? 0,
@@ -301,7 +398,9 @@ export default function MintsScreen() {
                 );
                 return (
                   <React.Fragment key={mint.mintUrl}>
-                    {index > 0 && <Separator height={2} borderWidth={0} bg="$background" />}
+                    {index > 0 && (
+                      <Separator height={2} borderWidth={0} bg="$borderColor" opacity={0.3} />
+                    )}
                     <MintRow
                       mint={mint}
                       amount={hideBalance ? '****' : (values.primary ?? values.secondary ?? '')}
@@ -329,27 +428,24 @@ export default function MintsScreen() {
           )}
         </YStack>
       </ScrollView>
-      <YStack px={appSpacing.page} pt={appSpacing.gap} pb={insets.bottom + appSpacing.page}>
-        <AppButton
-          size="large"
-          emphasis="primary"
-          variant={selecting ? 'critical' : 'default'}
-          icon={selecting ? Trash2 : Plus}
-          disabled={selecting && (busy || selectedUrls.length === 0)}
-          onPress={() => {
-            if (selecting) sheet.current?.present();
-            else router.push('/(modals)/add-mint');
-          }}
-        >
-          {selecting ? `Remove selected (${selectedUrls.length})` : 'Add mint'}
-        </AppButton>
-      </YStack>
+      {selecting && (
+        <YStack px={appSpacing.page} pt={appSpacing.gap} pb={insets.bottom + appSpacing.page}>
+          <AppButton
+            size="large"
+            emphasis="primary"
+            variant="critical"
+            icon={Trash2}
+            disabled={busy || selectedUrls.length === 0}
+            onPress={() => sheet.current?.present()}
+          >
+            {`Remove selected (${selectedUrls.length})`}
+          </AppButton>
+        </YStack>
+      )}
       {mintSheet}
       <AppBottomSheet ref={sheet} title="Remove selected mints?" canDismiss={!busy}>
         <YStack gap="$4">
-          <AppText tone="secondary">
-            Remove these mints? Your transaction history is kept.
-          </AppText>
+          <AppText tone="secondary">Remove these mints? Your transaction history is kept.</AppText>
           <AppText tone="warning" accessibilityRole="alert">
             Any funds in these mints will be deleted from this wallet. Removal does not transfer
             your funds, and recovery is not guaranteed. Transfer or withdraw first to keep them.

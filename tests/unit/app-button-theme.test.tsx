@@ -84,7 +84,7 @@ it.each(['light', 'dark'] as const)(
       .map((node) => StyleSheet.flatten(node.props.style)?.color);
     expect(foregrounds).toContain(getBUITheme(theme).primaryForeground);
     expect(backgrounds('neutral')).toContain(getBUITheme(theme).secondaryButton[0]);
-    expect(backgrounds('accent')).toContain('#8A5CF5');
+    expect(backgrounds('accent')).toContain('#4EA8FF');
     expect(backgrounds('accent-disabled')).toContain(getBUITheme(theme).raised);
     expect(
       tree.root

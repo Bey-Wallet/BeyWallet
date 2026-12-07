@@ -186,6 +186,7 @@ it('keeps the full QR and copy payload without extra request actions', async () 
   expect(qr.props.logo).toBeUndefined();
   expect(qr.props.color).toBe('#000000');
   expect(qr.props.backgroundColor).toBe('#FFFFFF');
+  expect(qr.props.dotShape).toBe('rounded-square');
   expect(
     activePage()
       .findByType('Table' as any)

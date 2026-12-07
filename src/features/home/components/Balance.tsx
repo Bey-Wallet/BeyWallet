@@ -239,58 +239,60 @@ export default function Balance() {
       {/* Secondary Balance */}
       {isFiatEnabled &&
         (hideBalance || secondaryBalance !== null ? (
-          <AppPressable
-            testID="home-balance-currency-toggle"
-            mt={appSpacing.compact}
-            accessibilityLabel={
-              hideBalance
-                ? 'Show balance to switch currency'
-                : `Display balance in ${displayAsSats ? secondaryCurrency : 'sats'}`
-            }
-            accessibilityHint="Swaps the primary and secondary balance amounts"
-            disabled={hideBalance}
-            onPress={(event) => {
-              event?.stopPropagation();
-              handlePrimaryCurrencyToggle();
-            }}
-            minHeight={36}
-            minWidth={64}
-            hitSlop={{ top: 0, bottom: 12, left: 0, right: 0 }}
-            px={appSpacing.compact}
-            py={appSpacing.tiny}
-            rounded={appRadii.pill}
-            bg="$gray2"
-            hoverStyle={{ bg: '$gray3' }}
-            pressStyle={{ bg: '$gray4' }}
-            items="center"
-            justify="center"
-            opacity={hideBalance ? 0.5 : 1}
-          >
-            <RollingNumber
-              animateChanges={!reducedMotion}
-              value={
+          <YStack mt={appSpacing.compact} minHeight={48} items="center" justify="center">
+            <AppPressable
+              testID="home-balance-currency-toggle"
+              accessibilityLabel={
                 hideBalance
-                  ? '****'
-                  : displayAsSats
-                    ? (secondaryBalance ?? undefined)
-                    : currentBalance
+                  ? 'Show balance to switch currency'
+                  : `Display balance in ${displayAsSats ? secondaryCurrency : 'sats'}`
               }
-              prefix={hideBalance ? '' : displayAsSats ? '' : showBitcoinSymbol ? '₿' : ''}
-              suffix={hideBalance ? '' : displayAsSats ? '' : showBitcoinSymbol ? '' : ' sat'}
-              trigger={hideBalance ? 'hidden' : 'visible'}
-              fontSize={appTypography.body1.fontSize}
-              fontWeight={500}
-              color="$gray10"
-              letterSpacing={appTypography.body1.letterSpacing}
-
-              decimalOpacity={0.4}
-              showDecimals={displayAsSats}
+              accessibilityHint="Swaps the primary and secondary balance amounts"
+              disabled={hideBalance}
+              onPress={(event) => {
+                event?.stopPropagation();
+                handlePrimaryCurrencyToggle();
+              }}
+              minHeight={36}
+              minWidth={64}
+              hitSlop={{ top: 6, bottom: 6, left: 0, right: 0 }}
+              px={appSpacing.gap}
+              py={appSpacing.tiny}
+              rounded={appRadii.pill}
+              bg="$gray2"
+              hoverStyle={{ bg: '$gray3' }}
+              pressStyle={{ bg: '$gray3' }}
+              items="center"
+              justify="center"
+              opacity={hideBalance ? 0.5 : 1}
             >
-              {!hideBalance && displayAsSats ? fiatText : undefined}
-            </RollingNumber>
-          </AppPressable>
+              <RollingNumber
+                animateChanges={!reducedMotion}
+                value={
+                  hideBalance
+                    ? '****'
+                    : displayAsSats
+                      ? (secondaryBalance ?? undefined)
+                      : currentBalance
+                }
+                prefix={hideBalance ? '' : displayAsSats ? '' : showBitcoinSymbol ? '₿' : ''}
+                suffix={hideBalance ? '' : displayAsSats ? '' : showBitcoinSymbol ? '' : ' sat'}
+                trigger={hideBalance ? 'hidden' : 'visible'}
+                fontSize={appTypography.body1.fontSize}
+                lineHeight={appTypography.body1.lineHeight}
+                fontWeight={500}
+                color="$gray10"
+                letterSpacing={appTypography.body1.letterSpacing}
+
+                decimalOpacity={1}
+                showDecimals={displayAsSats}
+              >
+                {!hideBalance && displayAsSats ? fiatText : undefined}
+              </RollingNumber>
+            </AppPressable>
+          </YStack>
         ) : (
-          <YStack mt={appSpacing.compact} minHeight={36} justify="center" items="center">
+          <YStack mt={appSpacing.compact} minHeight={48} justify="center" items="center">
             {showPriceShimmer && (
               <Animated.View
                 testID="home-price-shimmer"

@@ -352,7 +352,7 @@ it.each(['light', 'dark'] as const)(
         ),
       );
       expect(tree.root.findByType('Button' as any).props.backgroundColor).toBe(
-        state.disabled && !('loading' in state) ? getBUITheme(appearance).raised : '#8A5CF5',
+        state.disabled && !('loading' in state) ? getBUITheme(appearance).raised : '#4EA8FF',
       );
       expect(tree.root.findByType('Text' as any).props.color).toBe(
         state.disabled && !('loading' in state)

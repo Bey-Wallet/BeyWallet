@@ -30,6 +30,7 @@ import { Text, YStack } from 'tamagui';
 import { generateDeterministicUsername } from '~/shared/utils/username';
 import { nostrIdentityService } from '~/services/wallet/nostrIdentityService';
 import { Flex } from '~/shared/ui/Flex';
+import { appSpacing } from '~/shared/theme/appearance';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { appLogger } from '~/shared/utils/appLogger';
 
@@ -474,7 +475,7 @@ export function OnboardingScreen() {
       case 'welcome':
       default:
         return (
-          <Flex fill bg="$background" pb={insets.bottom || 16}>
+          <Flex fill bg="$background" pt={insets.top + appSpacing.page} pb={insets.bottom || 16}>
             <WelcomeStep
               busy={busy}
               isSettingUp={isFinishing && savedWalletAction === 'open'}

@@ -17,16 +17,15 @@ use large buttons. Home shortcuts use BUI action controls, retaining Scan's 20-p
 3-point stroke. The Home mint selector keeps a compact 36-point height, 12-point corners and
 theme-inverse accent fill/foreground, with hit slop reaching 48 points and its offline error color.
 
-The optional Accent style uses Obsidian purple (`#8A5CF5`, from hsl(258, 88%, 66%)) with white
-text in both themes. Use `AppButton variant="accent"` or `BUIButton variant="Accent"` explicitly;
-existing callers remain default primary. Hover/press accent fills retain their purple colors.
+The explicit Accent style uses `#4EA8FF` with white text/icons in both themes.
+`AppButton variant="accent"` and `BUIButton variant="Accent"` remain supported. Hover/pressed
+fills use the darker blue `#3F91E0`.
 Disabled filled primary/accent/semantic buttons use neutral `gray3`; disabled secondary buttons
 use `gray2`. All disabled labels and icons use the muted foreground, including ghost/text actions
 and catalog buttons. Loading retains the enabled palette and spinner color.
 Custom fills can use `$accentBackground` and `$accentForeground`. `$primaryColor` / `$onPrimary`
 expose the monochrome pair; legacy `$accentColor` / `$onAccent` remain monochrome compatibility
 aliases so existing controls (including Home's mint trigger) retain their intended palette.
-The accent reference is [Obsidian's color documentation](https://docs.obsidian.md/Reference/CSS%20variables/Foundations/Colors).
 The POS theme retains its existing palette. Semantic supporting-action contrast checks remain.
 Wallet, payment, authentication and recovery logic are unchanged. Device checks remain necessary
 for small screens, text scaling, screen readers, NFC, biometrics and end-to-end payments.

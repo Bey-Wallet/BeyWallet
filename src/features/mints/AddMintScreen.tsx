@@ -370,7 +370,7 @@ const DiscoveredMintRow = React.memo(
                 accessibilityRole="image"
                 accessibilityLabel={`${displayName} added`}
               >
-                <Check size={24} color="$color" strokeWidth={2.5} />
+                <Check size={24} color="$accentText" strokeWidth={2.5} />
               </XStack>
             ) : (
               <AppIconButton

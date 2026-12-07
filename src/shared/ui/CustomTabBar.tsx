@@ -29,7 +29,7 @@ export function CustomTabBar({
       left={0}
       right={0}
       px={appSpacing.page}
-      pt="$1"
+      pt={appSpacing.tiny}
       backgroundColor="$background"
       borderColor="$borderColor"
       borderTopWidth={0.3}

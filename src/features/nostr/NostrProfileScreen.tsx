@@ -206,7 +206,7 @@ export default function NostrProfileScreen({ settingsMode = false }: { settingsM
                         size={qrSize}
                         color={appColors.light.text}
                         backgroundColor={appColors.light.canvas}
-                        dotShape="circle"
+                        dotShape="rounded-square"
                         finderStyle="rounded"
                       />
                     ) : (

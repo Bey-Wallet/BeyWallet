@@ -1,11 +1,12 @@
 import { defaultConfig } from '@tamagui/config/v5';
 
-/** Obsidian's default accent: hsl(258, 88%, 66%). Explicitly opt in to this fill. */
+/** Blue accent for opt-in buttons and informational highlights. */
 export const appAccent = {
-  background: '#8A5CF5',
-  pressed: '#7848E0',
-  disabled: '#655184',
+  background: '#4EA8FF',
+  pressed: '#3F91E0',
+  disabled: '#355F85',
   foreground: '#FFFFFF',
+  text: { light: '#1767AE', dark: '#4EA8FF' },
 } as const;
 
 /** Semantic colors shared by the native and Tamagui surfaces. */
@@ -232,6 +233,7 @@ export function createAppColorTheme(appearance: keyof typeof appColors) {
     onPrimary: c.onAccent,
     accentBackground: appAccent.background,
     accentForeground: appAccent.foreground,
+    accentText: appAccent.text[appearance],
     accentColor: c.accent,
     onAccent: c.onAccent,
     offlineAmountLower: c.offlineAmountLower,

@@ -12,7 +12,7 @@ export interface CustomQRCodeProps {
   backgroundColor?: string;
   logo?: boolean;
   logoSize?: number;
-  dotShape?: 'circle' | 'square' | 'diamond';
+  dotShape?: 'circle' | 'square' | 'rounded-square' | 'diamond';
   finderStyle?: 'rounded' | 'square';
 }
 
@@ -91,12 +91,24 @@ export function CustomQRCode({
         } else if (dotShape === 'diamond') {
           cells.push(`M ${cx} ${cy - r} L ${cx + r} ${cy} L ${cx} ${cy + r} L ${cx - r} ${cy} Z`);
         } else {
-          // Square cell
+          // Square cells optionally soften their corners without becoming circular.
           const pad = cellSize * 0.08;
           const x0 = (x + marginModules) * cellSize + pad;
           const y0 = (y + marginModules) * cellSize + pad;
           const side = cellSize - 2 * pad;
-          cells.push(`M ${x0} ${y0} h ${side} v ${side} h ${-side} Z`);
+          if (dotShape === 'rounded-square') {
+            const corner = side * 0.2;
+            const x1 = x0 + side;
+            const y1 = y0 + side;
+            cells.push(
+              `M ${x0 + corner} ${y0} H ${x1 - corner} Q ${x1} ${y0} ${x1} ${y0 + corner} ` +
+                `V ${y1 - corner} Q ${x1} ${y1} ${x1 - corner} ${y1} ` +
+                `H ${x0 + corner} Q ${x0} ${y1} ${x0} ${y1 - corner} ` +
+                `V ${y0 + corner} Q ${x0} ${y0} ${x0 + corner} ${y0} Z`,
+            );
+          } else {
+            cells.push(`M ${x0} ${y0} h ${side} v ${side} h ${-side} Z`);
+          }
         }
       }
     }
