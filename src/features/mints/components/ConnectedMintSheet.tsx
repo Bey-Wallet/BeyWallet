@@ -380,9 +380,7 @@ function ConnectedMintSheetContent({ mintUrl, onClose }: { mintUrl: string; onCl
               busy={busy}
               removeDisabled={removeDisabled}
               removeHint={removeHint}
-              transferDisabled={
-                !mint?.trusted || balance <= 0 || wallet.isRestoring || deviceOffline
-              }
+              transferDisabled={!mint?.trusted || wallet.isRestoring || deviceOffline}
               recoverDisabled={wallet.isRestoring}
               onClose={() => sheet.current?.dismiss()}
               onCopy={() => void copyUrl()}

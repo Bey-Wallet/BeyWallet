@@ -938,14 +938,16 @@ it.each([false, true])(
   async (partial) => {
     const empty = 'https://empty.example';
     const funded = 'https://funded.example';
+    const pending = 'https://pending.example';
     useWalletStore.setState({
       mints: [
         { mintUrl: empty, name: 'Empty mint', trusted: true },
         { mintUrl: funded, name: 'Funded mint', trusted: true },
+        { mintUrl: pending, name: 'Pending mint', trusted: true },
       ],
       balances: { [empty]: 0, [funded]: 10 },
     });
-    mockRemovalEligibility = { [empty]: null, [funded]: 'funds' };
+    mockRemovalEligibility = { [empty]: null, [funded]: null, [pending]: 'pending' };
     await act(async () => {
       tree = create(<MintsScreen />);
     });
@@ -964,7 +966,8 @@ it.each([false, true])(
     await act(async () => row('Empty mint').props.onPress());
     expect(row('Empty mint').props.accessibilityState.checked).toBe(true);
     await act(async () => row('Funded mint').props.onPress());
-    expect(row('Funded mint').props.accessibilityState.checked).toBe(false);
+    expect(row('Funded mint').props.accessibilityState.checked).toBe(true);
+    expect(row('Pending mint').props.disabled).toBe(true);
     expect(mockPush).not.toHaveBeenCalled();
     const clear = tree.root
       .findAllByType('AppButton' as any)
@@ -977,11 +980,20 @@ it.each([false, true])(
     await act(async () => selectAll.props.onPress());
     const review = tree.root
       .findAllByType('AppButton' as any)
-      .find((node) => node.props.children === 'Remove selected (1)')!;
+      .find((node) => node.props.children === 'Remove selected (2)')!;
     await act(async () => review.props.onPress());
     expect(mockRemoveConnected).not.toHaveBeenCalled();
+    expect(
+      tree.root
+        .findAllByType('Text' as any)
+        .some((node) =>
+          String(node.props.children).includes('Any funds in these mints will be deleted'),
+        ),
+    ).toBe(true);
     mockRemoveConnected.mockResolvedValue(
-      partial ? { removed: [], blocked: { [empty]: 'funds' } } : { removed: [empty], blocked: {} },
+      partial
+        ? { removed: [funded], blocked: { [empty]: 'pending' } }
+        : { removed: [empty, funded], blocked: {} },
     );
     await act(async () =>
       tree.root
@@ -989,8 +1001,8 @@ it.each([false, true])(
         .find((node) => node.props.children === 'Confirm removal')!
         .props.onPress(),
     );
-    expect(mockRemoveConnected).toHaveBeenCalledWith([empty]);
-    expect(hapticService.selection).toHaveBeenCalledTimes(3);
+    expect(mockRemoveConnected).toHaveBeenCalledWith([empty, funded], { allowFunds: true });
+    expect(hapticService.selection).toHaveBeenCalledTimes(4);
     expect(hapticService.completion).toHaveBeenCalledTimes(partial ? 0 : 1);
     expect(hapticService.review).toHaveBeenCalledTimes(partial ? 1 : 0);
     expect(mockPush).not.toHaveBeenCalled();

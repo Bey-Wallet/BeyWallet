@@ -151,7 +151,11 @@ export default function MintsScreen() {
   useSettingsBusy(busy);
   const eligibility = useQuery({
     queryKey: ['mint-removal', mints.map((mint) => mint.mintUrl), balances],
-    queryFn: () => inspectConnectedMints(mints.map((mint) => mint.mintUrl)),
+    queryFn: () =>
+      inspectConnectedMints(
+        mints.map((mint) => mint.mintUrl),
+        { allowFunds: true },
+      ),
     enabled: selecting && mints.length > 0,
     staleTime: 0,
   });
@@ -179,7 +183,7 @@ export default function MintsScreen() {
     setBusy(true);
     setMessage('');
     try {
-      const result = await removeConnectedMints(selectedUrls);
+      const result = await removeConnectedMints(selectedUrls, { allowFunds: true });
       await refreshMintList();
       await refreshBalance();
       await queryClient.invalidateQueries({ queryKey: ['mint-removal'] });
@@ -251,7 +255,7 @@ export default function MintsScreen() {
         <YStack gap={appSpacing.page}>
           <AppText tone="secondary">
             {selecting
-              ? 'Only empty mints without pending activity can be removed.'
+              ? 'Select mints to remove. Mints with pending activity cannot be removed.'
               : 'Each mint holds a separate balance. Tap a mint to manage it.'}
           </AppText>
           {selecting && (
@@ -344,7 +348,11 @@ export default function MintsScreen() {
       <AppBottomSheet ref={sheet} title="Remove selected mints?" canDismiss={!busy}>
         <YStack gap="$4">
           <AppText tone="secondary">
-            Disconnect these mints? Your transaction history and recovery records are kept.
+            Remove these mints? Your transaction history is kept.
+          </AppText>
+          <AppText tone="warning" accessibilityRole="alert">
+            Any funds in these mints will be deleted from this wallet. Removal does not transfer
+            your funds, and recovery is not guaranteed. Transfer or withdraw first to keep them.
           </AppText>
           <YStack bg="$gray2" rounded="$6" overflow="hidden">
             {selectedMints.map((mint, index) => (

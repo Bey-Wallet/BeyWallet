@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Image, StyleSheet, View, useColorScheme } from 'react-native';
 import { useFonts } from 'expo-font';
 import { SplashScreen } from 'expo-router';
 import { Provider } from '~/shared/ui/Provider';
@@ -28,11 +29,40 @@ import {
   WalletDeletionPendingError,
 } from '~/storage/sqlite/encryptedDatabase';
 import { appLogger } from '~/shared/utils/appLogger';
+import { appColors } from '~/shared/theme/appearance';
 
 hydrateBitcoinPriceCache(queryClient);
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
+
+function StartupSplash() {
+  const dark = useColorScheme() === 'dark';
+  return (
+    <View
+      testID="bey-startup-splash"
+      style={[styles.startupSplash, { backgroundColor: appColors[dark ? 'dark' : 'light'].canvas }]}
+    >
+      <Image
+        accessible
+        accessibilityLabel="Bey Wallet is opening"
+        resizeMode="contain"
+        source={
+          dark
+            ? require('~/assets/images/splash-icon-light.png')
+            : require('~/assets/images/splash-icon-dark.png')
+        }
+        style={styles.startupLogo}
+        onLoad={__DEV__ ? () => void SplashScreen.hideAsync() : undefined}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  startupSplash: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  startupLogo: { width: 200, height: 200 },
+});
 
 export function RootLayout() {
   const restorePhase = useFileRestoreStore((state) => state.phase);
@@ -183,7 +213,7 @@ export function RootLayout() {
 
   // Still loading fonts or checking onboarding
   if (!loaded && !error) {
-    return null;
+    return <StartupSplash />;
   }
 
   if (storageError)
@@ -209,7 +239,7 @@ export function RootLayout() {
   }
 
   if (isCheckingOnboarding || walletExists === null) {
-    return null;
+    return <StartupSplash />;
   }
 
   // Completion owns the handoff even while wallet existence is being refreshed.
@@ -221,14 +251,14 @@ export function RootLayout() {
     );
   }
 
-  // Keep the native splash through cold local setup and mount the app providers once.
+  // Match the native splash through cold local setup, without mounting app providers early.
   if (
     (!manager || !settingsReady) &&
     !startupFinished &&
     !startupAttempt &&
     currentStep !== 'complete'
   )
-    return null;
+    return <StartupSplash />;
 
   return (
     <Providers cocoManager={manager}>

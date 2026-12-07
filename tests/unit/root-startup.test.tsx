@@ -96,12 +96,14 @@ it('opens Home after local privacy settings, before network initialization compl
   });
   expect(JSON.stringify(tree.toJSON())).not.toContain('Home');
   expect(JSON.stringify(tree.toJSON())).not.toContain('Opening wallet');
+  expect(tree.root.findAllByProps({ testID: 'bey-startup-splash' }).length).toBeGreaterThan(0);
   expect(SplashScreen.hideAsync).not.toHaveBeenCalled();
   await act(async () => {
     mockManager = {};
     useSettingsStore.setState({ initialized: true });
   });
   expect(JSON.stringify(tree.toJSON())).toContain('Home');
+  expect(tree.root.findAllByProps({ testID: 'bey-startup-splash' })).toHaveLength(0);
   expect(SplashScreen.hideAsync).toHaveBeenCalled();
   expect(tree.root.findByType('NfcSheetHost' as any).props.walletReady).toBe(false);
   await act(async () => finish());

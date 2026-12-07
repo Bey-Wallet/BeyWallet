@@ -52,7 +52,8 @@ including decimals, uses `$color` at full opacity. Scan, Receive and Send fill t
 columns; Transfer is temporarily commented out. Each action is a rounded tile with 16-point corners,
 a 64-point minimum height, a `$gray2` fill and `$gray3` hover/pressed feedback. The existing 24-point
 icons sit above 14-point medium labels inside each tile. Only Send uses fill; Scan and the Receive
-arrow retain their bold outlines.
+arrow retain their bold outlines. Home, connected-mint sheets and mint details share `ActionTile`
+for the same geometry, typography and feedback. Mint Transfer remains available at zero balance.
 There are 4 points between icon and label, 8 points between actions and a
 32-point gap before the mint
 panel. Connected mints share one `$buttonDefaultSecondary` panel with 16-point corners and
@@ -157,6 +158,8 @@ is absent. Settings retains the fiat-currency picker and removes the redundant D
 unit toggle. The Home-only visibility guard does not change other currency controls.
 
 Home keeps the balance, Scan/Receive/Send actions, and connected mints together in that order.
+Single and bulk mint removal allow funded mints after a funds-loss confirmation. Pending payments,
+unfinished ecash and recovery activity remain protected; confirmation rechecks persisted state.
 Home's mints use a grouped neutral panel with 40-point artwork, compact 14-point row text
 and no separators. A small green circle with a check follows the active mint's name. Visible zero
 balances use `$gray10`; hidden balances retain a uniform color. The header mint selector

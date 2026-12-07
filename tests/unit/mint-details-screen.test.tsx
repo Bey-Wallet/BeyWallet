@@ -5,6 +5,7 @@ import MintDetailsScreen from '~/features/mints/MintDetailsScreen';
 import { MintDetailsView } from '~/features/mints/components/MintDetailsView';
 import { useWalletStore } from '~/state/walletStore';
 import { useQuery } from '@tanstack/react-query';
+import { appTypography } from '~/shared/theme/appearance';
 
 const url = 'https://mint.example/Bitcoin';
 const mockPush = jest.fn();
@@ -347,7 +348,7 @@ it('keeps Transfer and Restore actions, moves QR into the menu, and shows mint i
   expect(keys).not.toContain('auditor-mint');
   const balance = tree.root
     .findAllByType('Text' as any)
-    .find((node) => node.props.fontSize === 40)!;
+    .find((node) => node.props.fontSize === appTypography.display.fontSize)!;
   expect(balance.props.children).toContain('0');
   const picture = tree.root.findAllByType('MintImage' as any)[0];
   expect(picture.parent!.children.at(-1)).toBe(picture);
@@ -376,12 +377,13 @@ it('wires the connected mint connection row to a fresh metadata check', async ()
   );
 });
 
-it('opens Transfer with this mint preselected without changing the global selection', async () => {
-  useWalletStore.setState({ balances: { [url]: 4200 } });
+it.each([0, 4200])('opens Transfer with this mint preselected at balance %s', async (balance) => {
+  useWalletStore.setState({ balances: { [url]: balance } });
   await render();
   const transfer = tree.root
     .findAllByType('AppPressable' as any)
     .find((node) => node.props.accessibilityLabel === 'Transfer funds')!;
+  expect(transfer.props.disabled).toBe(false);
   await act(async () => transfer.props.onPress());
   expect(mockPush).toHaveBeenCalledWith({
     pathname: '/(modals)/swap',
