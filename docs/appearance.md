@@ -48,9 +48,12 @@ sizes. Page edges are 16 points, the centered balance has a 160-point minimum he
 24-point vertical padding and matching 16-point gaps before the balance and actions. Its
 secondary currency remains a compact neutral pill button for switching sats and fiat: 36 points
 visually, 8-point horizontal padding and an expanded 48-point touch target. The full main balance,
-including decimals, uses `$color` at full opacity. Scan, Transfer, Receive and Send fill the row as four equal
-columns. Each circle occupies 80% of its column with a 48-point minimum diameter and its label
-outside. There are 8 points between circle and label, 8 points between actions and a
+including decimals, uses `$color` at full opacity. Scan, Receive and Send fill the row as three equal
+columns; Transfer is temporarily commented out. Each action is a rounded tile with 16-point corners,
+a 64-point minimum height, a `$gray2` fill and `$gray3` hover/pressed feedback. The existing 24-point
+icons sit above 14-point medium labels inside each tile. Only Send uses fill; Scan and the Receive
+arrow retain their bold outlines.
+There are 4 points between icon and label, 8 points between actions and a
 32-point gap before the mint
 panel. Connected mints share one `$buttonDefaultSecondary` panel with 16-point corners and
 horizontal padding, circular 40-point artwork and 56-point minimum rows. Names and amounts use
@@ -153,7 +156,7 @@ Switching is disabled while balances are hidden; when fiat currency is None the 
 is absent. Settings retains the fiat-currency picker and removes the redundant Display
 unit toggle. The Home-only visibility guard does not change other currency controls.
 
-Home keeps the balance, Scan/Transfer/Receive/Send actions, and connected mints together in that order.
+Home keeps the balance, Scan/Receive/Send actions, and connected mints together in that order.
 Home's mints use a grouped neutral panel with 40-point artwork, compact 14-point row text
 and no separators. A small green circle with a check follows the active mint's name. Visible zero
 balances use `$gray10`; hidden balances retain a uniform color. The header mint selector

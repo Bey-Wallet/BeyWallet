@@ -6,7 +6,7 @@ import React from 'react';
 import { router, Tabs } from 'expo-router';
 import { XStack, Text, useTheme, H1 } from 'tamagui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Clock, Nfc, AtSign, User } from '~/shared/icons';
+import { Clock, Nfc, AtSign, QrCode } from '~/shared/icons';
 import { useAppTheme } from '~/shared/theme/ThemeContext';
 import { useAuthStore } from '~/state/authStore';
 import HomeHeaderMintSelector from '~/shared/ui/HomeMintSelector';
@@ -44,7 +44,7 @@ const HeaderLeft = React.memo(({ resolvedTheme }: { resolvedTheme: string }) => 
       items="center"
       justify="center"
     >
-      <User size={appIconSizes.header} weight="fill" color="$buttonDefaultSecondaryIcon" />
+      <QrCode size={appIconSizes.header} color="$buttonDefaultSecondaryIcon" />
     </AppPressable>
   </XStack>
 ));

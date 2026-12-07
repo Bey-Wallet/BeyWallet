@@ -1,7 +1,7 @@
 import { AppPressable } from '~/shared/ui/AppPressable';
 import React, { useRef, useCallback } from 'react';
 import { Text, XStack, YStack } from 'tamagui';
-import { ArrowDown, ArrowRightLeft, Scan, Send, type AppIconProps } from '~/shared/icons';
+import { ArrowDown, Scan, Send, type AppIconProps } from '~/shared/icons';
 import { useRouter } from 'expo-router';
 import ActionSelectorSheet, { ActionSelectorSheetRef } from '~/shared/ui/ActionSelectorSheet';
 import { appDimensions, appIconSizes, appSpacing, appTypography } from '~/shared/theme/appearance';
@@ -11,21 +11,29 @@ function HomeAction({
   label,
   accessibilityLabel = label,
   icon: Icon,
+  iconWeight = 'bold',
   onPress,
 }: {
   label: string;
   accessibilityLabel?: string;
   icon: React.ComponentType<AppIconProps>;
+  iconWeight?: AppIconProps['weight'];
   onPress: () => void;
 }) {
   return (
     <AppPressable
       flex={1}
       minWidth={appDimensions.touchTarget}
-      minHeight={appDimensions.touchTarget}
+      minHeight={appDimensions.bar}
+      paddingHorizontal={appSpacing.small}
+      paddingVertical={appSpacing.compact}
+      rounded="$6"
+      backgroundColor="$gray2"
+      hoverStyle={{ backgroundColor: '$gray3' }}
+      pressStyle={{ backgroundColor: '$gray3' }}
       items="center"
       justify="center"
-      gap={appSpacing.compact}
+      gap={appSpacing.small}
       accessibilityLabel={accessibilityLabel}
       onPress={() => {
         hapticService.selection();
@@ -33,9 +41,9 @@ function HomeAction({
       }}
     >
       <YStack height={appIconSizes.navigation} justify="center" aria-hidden>
-        <Icon size={appIconSizes.navigation} color="$color" strokeWidth={3} weight="bold" />
+        <Icon size={appIconSizes.navigation} color="$color" strokeWidth={3} weight={iconWeight} />
       </YStack>
-      <Text {...appTypography.body3} fontWeight="600" color="$gray10">
+      <Text {...appTypography.label1} color="$color" textAlign="center">
         {label}
       </Text>
     </AppPressable>
@@ -60,9 +68,9 @@ export default React.memo(function ActionButtons() {
   const handleSend = useCallback(() => {
     actionSheetRef.current?.present('send');
   }, []);
-  const handleTransfer = useCallback(() => {
-    router.push('/(modals)/swap');
-  }, [router]);
+  // const handleTransfer = useCallback(() => {
+  //   router.push('/(modals)/swap');
+  // }, [router]);
 
   return (
     <>
@@ -73,9 +81,9 @@ export default React.memo(function ActionButtons() {
           icon={Scan}
           onPress={handleScan}
         />
-        <HomeAction label="Transfer" icon={ArrowRightLeft} onPress={handleTransfer} />
+        {/* <HomeAction label="Transfer" icon={ArrowRightLeft} onPress={handleTransfer} /> */}
         <HomeAction label="Receive" icon={ArrowDown} onPress={handleReceive} />
-        <HomeAction label="Send" icon={Send} onPress={handleSend} />
+        <HomeAction label="Send" icon={Send} iconWeight="fill" onPress={handleSend} />
       </XStack>
 
       <ActionSelectorSheet ref={actionSheetRef} />
