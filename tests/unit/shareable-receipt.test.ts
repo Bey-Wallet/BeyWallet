@@ -53,11 +53,11 @@ it.each([
 });
 it('keeps unfinished transfers pending and uses confirmed completion only', () => {
   const transfer = { ...entry, state: 'paid', metadata: { transferId: 'private-transfer' } };
-  expect(buildShareableReceipt(transfer, { transferState: 'executing' })).toMatchObject({
-    method: 'Transfer',
+  expect(buildShareableReceipt(transfer, { swapState: 'executing' })).toMatchObject({
+    method: 'Swap',
     status: 'Pending',
   });
-  expect(buildShareableReceipt(transfer, { transferState: 'completed' })?.status).toBe('Confirmed');
+  expect(buildShareableReceipt(transfer, { swapState: 'completed' })?.status).toBe('Confirmed');
 });
 
 it.each([

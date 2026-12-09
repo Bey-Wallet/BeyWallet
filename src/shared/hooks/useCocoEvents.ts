@@ -3,7 +3,7 @@ import { initService, eventService } from '~/services/wallet';
 import { useWalletStore } from '~/state/walletStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { DeviceEventEmitter } from 'react-native';
-import { subscribeMintTransfers } from '~/services/wallet/mintTransferService';
+import { subscribeMintSwaps } from '~/services/wallet/mintSwapService';
 import { publishWalletFeedback, quoteFeedbackId } from '~/services/feedback/feedbackCoordinator';
 
 const sessionStartedAt = Date.now();
@@ -17,12 +17,12 @@ export function useCocoEvents() {
     if (debounce.current) clearTimeout(debounce.current);
     debounce.current = setTimeout(() => {
       void refreshBalance();
-      for (const key of ['history', 'history-volume', 'mintTransfer']) {
+      for (const key of ['history', 'history-volume', 'mintSwap']) {
         void queryClient.invalidateQueries({ queryKey: [key] });
       }
     }, 300);
   }, [refreshBalance, queryClient]);
-  useEffect(() => subscribeMintTransfers(refresh), [refresh]);
+  useEffect(() => subscribeMintSwaps(refresh), [refresh]);
   const ready = useWalletStore((state) => state.isInitializing);
   // Fast manager replacement refreshes this counter without re-running initialize().
   useWalletStore((state) => state.refreshCounter);
@@ -36,7 +36,7 @@ export function useCocoEvents() {
       if (typeof payload.mintUrl !== 'string' || typeof payload.quoteId !== 'string') return;
       try {
         const repo = initService.getRepo();
-        // Transfer owns the aggregate result, including late completion.
+        // Swap owns the aggregate result, including late completion.
         const leg = await repo.db.get(
           'SELECT id FROM bey_mint_transfers WHERE (mintQuoteId = ? AND targetMintUrl = ?) OR (meltQuoteId = ? AND sourceMintUrl = ?)',
           [payload.quoteId, payload.mintUrl, payload.quoteId, payload.mintUrl],

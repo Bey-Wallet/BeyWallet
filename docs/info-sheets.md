@@ -1,8 +1,8 @@
 # Information sheets
 
 Read-only explanations live in `src/shared/components/info-sheets/`. `InfoSheet` renders the
-static content in `infoSheetContent.ts` through the existing BUI sheet. `TransferInfoSheet`
-retains the dedicated Transfer component API.
+static content in `infoSheetContent.ts` through the existing BUI sheet. `SwapInfoSheet`
+retains the dedicated Swap component API.
 Info sheets use the compact modal header style with short topic titles; longer explanations
 belong in the scrollable body. Other sheet header styles are unchanged.
 Triggers use the standard circled Info glyph at 22 points on a transparent ghost button with
@@ -14,7 +14,7 @@ even if it returns null. A receipt sheet that owns the header also reserves it. 
 cleared when their stage unmounts so pending and result screens cannot inherit a stale trigger.
 
 Topics cover ecash sending/receiving, Nostr delivery, Lightning payments/top-ups/requests,
-on-chain payments/deposits, and optimization. Transfer retains its existing information action.
+on-chain payments/deposits, and optimization. Swap retains its existing information action.
 
 Settings uses the explicit `settingsInfoTopics` allowlist in `SettingsStack`: offline change,
 optimization, Lightning address and receiving mint, receiving policy, proofs,

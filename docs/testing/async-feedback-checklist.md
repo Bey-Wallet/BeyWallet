@@ -15,7 +15,7 @@ after a successful read, rather than while data is loading or unavailable.
   preservation of saved results after a failed refresh.
 - Transaction receipt: a failed read offers retry instead of claiming the record
   is missing.
-- Transfer receipt: failed verification remains pending, explains that the check
+- Swap receipt: failed verification remains pending, explains that the check
   failed, and does not offer a replacement payment action.
 - Nostr activity: sent history distinguishes loading, failure, and a genuinely
   empty list, with retry for failed reads.
@@ -33,7 +33,7 @@ after a successful read, rather than while data is loading or unavailable.
 - In both search screens, disconnect the network and retry. Keep saved people and
   direct public-key results usable; restore the connection and verify that results
   update without retyping the query.
-- Interrupt a pending transfer status check. Keep its payment pending, show the
+- Interrupt a pending swap status check. Keep its payment pending, show the
   verification guidance, and check History before creating another payment.
 - Repeat with large system text and a screen reader. Loading and error messages,
   retry controls, and progress labels must remain readable and reachable.

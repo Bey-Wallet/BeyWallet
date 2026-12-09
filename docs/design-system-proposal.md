@@ -33,7 +33,7 @@ isolated from production wallet screens.
 - Separators: full width, 2 points, existing page-background treatment.
 - Page edges 16; within-item spacing 8; related elements 12; groups 24; major sections 32.
   Read these values from `~/shared/theme`, rather than copying literals into screens.
-- Use the existing meaningful icon family. Lists use aligned 20–22-point glyphs; headers use 22. Transfer uses ArrowRightLeft.
+- Use the existing meaningful icon family. Lists use aligned 20–22-point glyphs; headers use 22. Swap uses ArrowRightLeft.
 
 ## Actions and navigation
 

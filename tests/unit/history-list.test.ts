@@ -126,7 +126,7 @@ it('combines quick, rail, date and mint filters, including second-based timestam
 it('recognizes explicit transfers, legacy onchain metadata and pending quote states', () => {
   expect(
     historyRail(makeEntry('transfer', 'melt', { metadata: JSON.stringify({ via: 'swap' }) })),
-  ).toBe('transfer');
+  ).toBe('swap');
   expect(historyRail(makeEntry('chain', 'mint', { metadata: { via: 'onchain' } }))).toBe('onchain');
   expect(isPendingHistory(makeEntry('paid', 'mint', { state: 'PAID' }))).toBe(true);
   expect(isPendingHistory(makeEntry('issued', 'mint', { state: 'ISSUED' }))).toBe(false);

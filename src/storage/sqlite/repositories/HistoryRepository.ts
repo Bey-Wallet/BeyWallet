@@ -6,7 +6,7 @@ import type {
   SendHistoryEntry,
 } from 'coco-cashu-core';
 import { ExpoSqliteDb } from '~/storage/sqlite/db';
-import { MintTransferRepository } from './MintTransferRepository';
+import { MintSwapRepository } from './MintSwapRepository';
 import { hiddenMeltHistoryKey } from './meltHistory';
 
 type MintQuoteState = MintHistoryEntry['state'];
@@ -108,8 +108,8 @@ export class ExpoHistoryRepository {
        LIMIT ? OFFSET ?`,
       [limit, offset],
     );
-    const transfers = new MintTransferRepository(this.db);
-    return Promise.all(rows.map((r) => transfers.project(this.rowToEntry(r))));
+    const swaps = new MintSwapRepository(this.db);
+    return Promise.all(rows.map((r) => swaps.project(this.rowToEntry(r))));
   }
 
   async getHistoryEntryById(id: string): Promise<HistoryEntry | null> {
@@ -119,7 +119,7 @@ export class ExpoHistoryRepository {
       [id],
     );
     if (!row) return null;
-    return new MintTransferRepository(this.db).project(this.rowToEntry(row));
+    return new MintSwapRepository(this.db).project(this.rowToEntry(row));
   }
 
   /** Coco writes successful receives with a null state; offline offers are unclaimed. */
@@ -358,7 +358,7 @@ export class ExpoHistoryRepository {
        WHERE h.id IN (${placeholders}) AND t.state = 'committed' LIMIT 1`,
       ids,
     );
-    if (pending) throw new Error('Wait for the pending transfer to finish before erasing it.');
+    if (pending) throw new Error('Wait for the pending swap to finish before erasing it.');
     await this.db.transaction(async (db) => {
       const attempts = await db.all<{ mintUrl: string; operationId: string }>(
         `SELECT mintUrl, operationId FROM coco_cashu_history

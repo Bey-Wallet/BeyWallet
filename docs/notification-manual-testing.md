@@ -46,8 +46,8 @@ payment success. Viewing the alert opens review; it must not trust a mint or cla
 2. Pay the invoice from the other wallet.
 3. Expect the existing result screen and one outcome vibration. There should be no extra payment
    toast or OS banner.
-4. Repeat with ecash receive, a payment request, a Lightning send, and Transfer if you have two funded
-   mints. Transfer should show one overall result, with no alerts for its internal payment legs.
+4. Repeat with ecash receive, a payment request, a Lightning send, and Swap if you have two funded
+   mints. Swap should show one overall result, with no alerts for its internal payment legs.
 5. Prepare an ecash token for sharing. The screen should say **Ecash ready to share**. It must not say
    the token was delivered or claimed until existing proof-state verification supports that state.
 6. When an operation remains pending, check that its screen stays pending. Use its **Check status** or
@@ -70,7 +70,7 @@ payment success. Viewing the alert opens review; it must not trust a mint or cla
    operation is still in progress. Complete the other side from your second wallet if applicable.
 2. If Bey detects and saves the completion while its process is running, expect at most one local
    notification: **Payment received — Open Bey to view your payment.**, or the corresponding private
-   sent/pending/Transfer copy. It must contain no amount, sender, invoice, token, proof or key.
+   sent/pending/Swap copy. It must contain no amount, sender, invoice, token, proof or key.
 3. Repeat with the phone locked. Tap a delivered notification; authenticate first, then verify the
    correct destination opens.
 4. Turn details ON and repeat, then turn **Hide balance** on. Details must remain hidden when balances

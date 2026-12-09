@@ -129,7 +129,7 @@ export function BUIButtonsScreen() {
           {[
             { title: 'Receive', Icon: ArrowDown },
             { title: 'Send', Icon: ArrowUp },
-            { title: 'Transfer', Icon: ArrowRightLeft },
+            { title: 'Swap', Icon: ArrowRightLeft },
             { title: 'Scan', Icon: ScanLine },
           ].map(({ title, Icon }) => (
             <BUIActionButton key={title} appearance={appearance} title={title} onPress={press}>

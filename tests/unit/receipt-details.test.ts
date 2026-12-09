@@ -5,7 +5,7 @@ import {
   buildReceiptDetails,
   invoiceDisplayDetails,
   needsFullScreenReceipt,
-  buildTransferReceiptDetails,
+  buildSwapReceiptDetails,
 } from '~/features/history/receiptDetails';
 
 const entry = {
@@ -37,7 +37,7 @@ it('keeps paid-but-unissued top-ups and review-needed receipts full screen', () 
   ).toBe(true);
   expect(needsFullScreenReceipt({ ...entry, type: 'receive', state: undefined })).toBe(false);
 });
-it('uses the overall Transfer outcome to select its presentation', () => {
+it('uses the overall Swap outcome to select its presentation', () => {
   const transfer = { ...entry, metadata: { transferId: 'transfer' } };
   expect(needsFullScreenReceipt(transfer)).toBe(true);
   expect(needsFullScreenReceipt(transfer, 'committed')).toBe(true);
@@ -108,7 +108,7 @@ it('allowlists technical fields without exporting keys, proofs or spendable ecas
   expect(detail.extra.find((field) => field.label === 'Fee')?.value).toBe('Unavailable');
   expect(detail.extra.some((field) => field.label === 'Payment proof')).toBe(false);
 });
-it('separates on-chain addresses and Transfer references from Lightning invoices', () => {
+it('separates on-chain addresses and Swap references from Lightning invoices', () => {
   const onchain = buildReceiptDetails({
     ...entry,
     metadata: { via: 'onchain', address: 'bc1-example' },
@@ -116,12 +116,12 @@ it('separates on-chain addresses and Transfer references from Lightning invoices
   expect(onchain.method).toBe('Bitcoin on-chain');
   expect(onchain.address).toBe('bc1-example');
   expect(onchain.extra.some((field) => field.label === 'Invoice')).toBe(false);
-  const transfer = buildReceiptDetails(
+  const swap = buildReceiptDetails(
     { ...entry, metadata: { transferId: 'transfer' } },
     { payment_preimage: 'ab'.repeat(32) },
   );
-  expect(transfer.method).toBe('Transfer');
-  expect(transfer.extra.some((field) => field.label === 'Payment proof')).toBe(false);
+  expect(swap.method).toBe('Swap');
+  expect(swap.extra.some((field) => field.label === 'Payment proof')).toBe(false);
 });
 
 it('groups transaction, quote and verified payment fields with complete export values', () => {
@@ -227,7 +227,7 @@ it('shows only observed on-chain deposit totals and excludes non-address metadat
   expect(JSON.stringify(detail.extra)).not.toContain('SPENDABLE');
 });
 
-it('groups both original Transfer quotes and exports a matching payment proof without secrets', () => {
+it('groups both original Swap quotes and exports a matching payment proof without secrets', () => {
   const preimage = new Uint8Array(32).fill(9);
   const request = invoice(tag(1, sha256(preimage)));
   const record = {
@@ -247,7 +247,7 @@ it('groups both original Transfer quotes and exports a matching payment proof wi
     secret: 'SECRET_SENTINEL',
     inputs: [{ secret: 'INPUT_SENTINEL' }],
   };
-  const detail = buildTransferReceiptDetails(record, {
+  const detail = buildSwapReceiptDetails(record, {
     source: {
       request,
       state: 'PAID',
@@ -259,12 +259,12 @@ it('groups both original Transfer quotes and exports a matching payment proof wi
   });
   const field = (section: string, label: string) =>
     detail.extra.find((item) => item.section === section && item.label === label);
-  expect(detail.method).toBe('Transfer');
+  expect(detail.method).toBe('Swap');
   expect(field('Transaction', 'Direction')?.value).toBe('Between mints');
-  expect(field('Transfer', 'Transfer ID')?.copyValue).toBe('transfer-1');
-  expect(field('Transfer', 'Fee paid')?.value).toBe('2 sat');
-  expect(field('Transfer', 'Maximum fee')?.value).toBe('7 sat');
-  expect(field('Transfer', 'Total')?.value).toBe('102 sat');
+  expect(field('Swap', 'Swap ID')?.copyValue).toBe('transfer-1');
+  expect(field('Swap', 'Fee paid')?.value).toBe('2 sat');
+  expect(field('Swap', 'Maximum fee')?.value).toBe('7 sat');
+  expect(field('Swap', 'Total')?.value).toBe('102 sat');
   expect(field('Source quote', 'Quote ID')?.copyValue).toBe('source-quote');
   expect(field('Destination quote', 'Quote ID')?.copyValue).toBe('destination-quote');
   expect(field('Destination quote', 'State')?.value).toBe('ISSUED');

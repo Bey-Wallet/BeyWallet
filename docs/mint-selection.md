@@ -20,7 +20,7 @@ Connected-mint bulk management stays on the existing Mints screen. The header se
 icon enters selection mode; its checkmark exits. Eligible rows toggle checkboxes, and Select
 all selects only removable connections. Selection never navigates to mint details. Funded,
 unverified or unresolved mints show a brief reason and cannot be selected; exit selection
-to open their existing details and Transfer funds action.
+to open their existing details and Swap funds action.
 
 Remove selected opens the existing bottom-sheet confirmation pattern. Persisted proofs,
 active quotes, operation journals, unclaimed history, requests, transfers and recovery activity
@@ -42,8 +42,8 @@ device checks with small test amounts.
 
 The old Settings mints route uses the same manager implementation, and the old
 discover route uses the same Add mint implementation; neither has a separate UI.
-Funded trusted mint details provide Transfer funds, which passes that mint as the
-source to the existing Transfer flow without changing the wallet's active selection.
+Funded trusted mint details provide Swap funds, which passes that mint as the
+source to the existing Swap flow without changing the wallet's active selection.
 Recovery remains a secondary action and technical features stay collapsed.
 
 The wallet has a set of connected mints with independent trust decisions. There is
@@ -66,7 +66,7 @@ The historical featured mint remains a seed-recovery suggestion when no mint-lis
 backup is available. It must pass through recovery review and is never implicitly
 trusted by discovery. Key derivation and recovery scanning are unchanged.
 
-Transfer reconciliation checks the original source operation and destination quote together.
+Swap reconciliation checks the original source operation and destination quote together.
 Completion requires the original destination quote and its saved issuance receipt to be issued,
 matching mint URL, quote ID, amount and unit. A stale source operation cannot override this
 destination credit. This follows [Cashu.me Android's transfer service](https://github.com/cashubtc/wallet/blob/main/android/app/src/main/java/com/cashu/me/Core/Wallet/WalletMintTransferService.kt)
@@ -84,6 +84,6 @@ has not been reproduced against an attached device or the user's original quote 
 
 Device checks: create a wallet with several mints, change the current selection,
 restart, remove or untrust the selection, and repeat with no trusted mints. Check
-Lightning/ecash receive and send, Transfer and NFC selection, including cancellation
+Lightning/ecash receive and send, Swap and NFC selection, including cancellation
 and an in-flight operation. Confirm light/dark Settings no longer shows a fallback
 preference.

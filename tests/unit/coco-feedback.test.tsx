@@ -5,7 +5,7 @@ import { useCocoEvents } from '~/shared/hooks/useCocoEvents';
 import { feedbackCoordinator } from '~/services/feedback/feedbackCoordinator';
 const mockHandlers = new Map<string, (payload: unknown) => void>();
 const mockEntry = jest.fn();
-const mockTransferLeg = jest.fn();
+const mockSwapLeg = jest.fn();
 const mockManager = {};
 const mockRefresh = jest.fn();
 jest.mock('~/services/wallet', () => ({
@@ -13,7 +13,7 @@ jest.mock('~/services/wallet', () => ({
     isInitialized: () => true,
     getManager: () => mockManager,
     getRepo: () => ({
-      db: { get: mockTransferLeg },
+      db: { get: mockSwapLeg },
       historyRepository: { getMintHistoryEntry: mockEntry, getMeltHistoryEntry: mockEntry },
     }),
   },
@@ -31,8 +31,8 @@ jest.mock('~/state/walletStore', () => ({
 jest.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries: jest.fn() }),
 }));
-jest.mock('~/services/wallet/mintTransferService', () => ({
-  subscribeMintTransfers: () => () => {},
+jest.mock('~/services/wallet/mintSwapService', () => ({
+  subscribeMintSwaps: () => () => {},
 }));
 function Host() {
   useCocoEvents();
@@ -60,7 +60,7 @@ beforeEach(async () => {
     toast,
     notification,
   });
-  mockTransferLeg.mockResolvedValue(undefined);
+  mockSwapLeg.mockResolvedValue(undefined);
   mockEntry.mockResolvedValue({ id: '1', state: 'ISSUED', amount: 20, createdAt: Date.now() });
   await act(async () => {
     tree = create(<Host />);
@@ -95,12 +95,12 @@ it('keeps raw SDK/proof/balance and legacy Nostr/address refresh signals quiet',
   expect(notification).not.toHaveBeenCalled();
 });
 
-it('deduplicates a saved quote outcome and suppresses Transfer legs', async () => {
+it('deduplicates a saved quote outcome and suppresses Swap legs', async () => {
   const quote = { mintUrl: 'https://mint.example', quoteId: 'quote' };
   await emit('mint-quote:redeemed', quote);
   await emit('mint-quote:redeemed', quote);
   expect(toast).toHaveBeenCalledTimes(1);
-  mockTransferLeg.mockResolvedValue({ id: 'transfer' });
+  mockSwapLeg.mockResolvedValue({ id: 'transfer' });
   await emit('mint-quote:redeemed', { ...quote, quoteId: 'internal-leg' });
   expect(toast).toHaveBeenCalledTimes(1);
 });
@@ -117,8 +117,8 @@ it('does not convert missing, pending, unknown or historical outcomes into fresh
   expect(notification).not.toHaveBeenCalled();
 });
 
-it('checks the mint as well as the quote when excluding internal Transfer legs', async () => {
-  mockTransferLeg.mockImplementation(async (_sql, parameters) =>
+it('checks the mint as well as the quote when excluding internal Swap legs', async () => {
+  mockSwapLeg.mockImplementation(async (_sql, parameters) =>
     parameters[1] === 'https://transfer.example' ? { id: 'transfer' } : undefined,
   );
   await emit('mint-quote:redeemed', { mintUrl: 'https://transfer.example', quoteId: 'shared-id' });

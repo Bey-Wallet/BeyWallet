@@ -5,28 +5,28 @@ import { appSpacing } from '~/shared/theme/appearance';
 import { ActionTile } from '~/shared/ui/ActionTile';
 
 export function MintQuickActions({
-  onTransfer,
-  transferDisabled = false,
+  onSwap,
+  swapDisabled = false,
   onRestore,
   restoreDisabled = false,
   restoring = false,
 }: {
-  onTransfer?: () => void;
-  transferDisabled?: boolean;
+  onSwap?: () => void;
+  swapDisabled?: boolean;
   onRestore?: () => void;
   restoreDisabled?: boolean;
   restoring?: boolean;
 }) {
-  if (!onTransfer && !onRestore) return null;
+  if (!onSwap && !onRestore) return null;
   return (
     <XStack gap={appSpacing.compact}>
-      {onTransfer && (
+      {onSwap && (
         <ActionTile
-          label="Transfer"
-          accessibilityLabel="Transfer funds"
+          label="Swap"
+          accessibilityLabel="Swap funds"
           icon={ArrowRightLeft}
-          onPress={onTransfer}
-          disabled={transferDisabled}
+          onPress={onSwap}
+          disabled={swapDisabled}
         />
       )}
       {onRestore && (

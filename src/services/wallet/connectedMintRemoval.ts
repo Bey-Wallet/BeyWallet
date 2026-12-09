@@ -4,7 +4,7 @@ import { recoveryCoordinator } from './recoveryCoordinator';
 import { appLogger } from '~/shared/utils/appLogger';
 
 export const mintRemovalMessages: Record<MintRemovalBlock, string> = {
-  funds: 'Transfer funds before removing',
+  funds: 'Swap funds before removing',
   pending: 'Pending payments or requests',
   unclaimed: 'Unclaimed or unfinished ecash',
   recovery: 'Recovery or review needed',

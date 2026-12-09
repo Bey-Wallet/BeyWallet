@@ -12,8 +12,8 @@ export type ShareableReceipt = {
   type: string;
   mint: string;
   qr?: string;
-  method: 'Ecash' | 'Lightning' | 'Bitcoin' | 'Transfer';
-  direction: 'Sent' | 'Received' | 'Sending' | 'Receiving' | 'Outgoing' | 'Incoming' | 'Transfer';
+  method: 'Ecash' | 'Lightning' | 'Bitcoin' | 'Swap';
+  direction: 'Sent' | 'Received' | 'Sending' | 'Receiving' | 'Outgoing' | 'Incoming' | 'Swap';
   status: 'Confirmed' | 'Pending' | 'Failed' | 'Cancelled' | 'Expired' | 'Refunded';
   date: string;
 };
@@ -21,7 +21,7 @@ export type ShareableReceipt = {
 export function buildShareableReceipt(
   entry: HistoryListEntry,
   options: {
-    transferState?: string;
+    swapState?: string;
     reclaimed?: boolean;
     bitcoinSymbol?: boolean;
     invoice?: string;
@@ -50,13 +50,13 @@ export function buildShareableReceipt(
       mint = 'Unknown mint';
     }
   }
-  const transfer = rail === 'transfer' || !!historyMetadata(entry).transferId;
+  const isSwap = rail === 'swap' || !!historyMetadata(entry).transferId;
   const label = options.reclaimed
     ? 'Refunded'
-    : transfer
-      ? options.transferState === 'completed'
+    : isSwap
+      ? options.swapState === 'completed'
         ? 'Confirmed'
-        : options.transferState === 'failed'
+        : options.swapState === 'failed'
           ? 'Failed'
           : 'Pending'
       : historyStatusLabel(entry);
@@ -68,8 +68,8 @@ export function buildShareableReceipt(
       : 'Pending'
   ) as ShareableReceipt['status'];
   const outgoing = ['send', 'melt'].includes(entry.type);
-  const direction = transfer
-    ? 'Transfer'
+  const direction = isSwap
+    ? 'Swap'
     : status === 'Confirmed'
       ? outgoing
         ? 'Sent'
@@ -84,8 +84,8 @@ export function buildShareableReceipt(
   return {
     mint,
     sats: amount,
-    type: transfer
-      ? 'Transfer'
+    type: isSwap
+      ? 'Swap'
       : entry.type === 'receive-request'
         ? 'Ecash request'
         : entry.type === 'mint'
@@ -102,8 +102,8 @@ export function buildShareableReceipt(
                 ? 'Ecash received'
                 : 'Ecash sent',
     amount: `${options.bitcoinSymbol === false ? '' : '₿'}${amount.toLocaleString('en-US')}${options.bitcoinSymbol === false ? ' sat' : ''}`,
-    method: transfer
-      ? 'Transfer'
+    method: isSwap
+      ? 'Swap'
       : rail === 'lightning'
         ? 'Lightning'
         : rail === 'onchain'

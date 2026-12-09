@@ -15,8 +15,8 @@ jest.mock('~/shared/ui/PaymentStageLayout', () => ({
 jest.mock('~/shared/ui/PaymentFlowHeader', () => ({ PaymentFlowHeader: 'Header' }));
 jest.mock('~/shared/ui/PaymentAmount', () => ({ PaymentAmount: 'Amount' }));
 jest.mock('~/shared/ui/PaymentStatusIcon', () => ({ PaymentStatusIcon: 'StatusIcon' }));
-jest.mock('~/features/payments/swap/TransferTechnicalDetails', () => ({
-  TransferTechnicalDetails: 'TechnicalDetails',
+jest.mock('~/features/payments/swap/SwapTechnicalDetails', () => ({
+  SwapTechnicalDetails: 'TechnicalDetails',
 }));
 jest.mock('~/shared/hooks/useOfflineStatus', () => ({ useOfflineStatus: () => false }));
 jest.mock('~/shared/ui/ListTable', () => ({ ListTable: 'Table', ListTableRow: 'Row' }));
@@ -47,9 +47,9 @@ const props = {
 };
 
 it.each([
-  ['pending', 'Transfer pending', false],
-  ['success', 'Transfer completed', true],
-  ['error', 'Transfer not completed', false],
+  ['pending', 'Swap pending', false],
+  ['success', 'Swap completed', true],
+  ['error', 'Swap not completed', false],
 ] as const)('shows the correct receipt for %s', async (status, title, _completed) => {
   await act(async () => {
     tree = create(<ResultStage {...props} status={status} />);
@@ -64,7 +64,7 @@ it.each([
   expect(tree.root.findByProps({ label: 'To mint' }).props.value).toBe('Destination');
 });
 
-it('distinguishes delayed issuance from a failed transfer and retains its timestamp', async () => {
+it('distinguishes delayed issuance from a failed swap and retains its timestamp', async () => {
   const record = { stage: 'issuance', createdAt: 123, feePaid: null, feeReserve: 3 } as any;
   await act(async () => {
     tree = create(<ResultStage {...props} status="pending" record={record} />);
@@ -87,9 +87,9 @@ it('shows conflicting mint evidence as needing review rather than a failed payme
   });
   expect(tree.root.findByType('StatusIcon' as any).props.status).toBe('pending');
   expect(tree.root.findByProps({ accessibilityRole: 'header' }).props.children).toBe(
-    'Transfer needs review',
+    'Swap needs review',
   );
-  expect(tree.root.findByProps({ label: 'Status' }).props.value).toBe('Checking transfer outcome');
+  expect(tree.root.findByProps({ label: 'Status' }).props.value).toBe('Checking swap outcome');
   expect(
     tree.root
       .findAllByType('Button' as any)
@@ -106,7 +106,7 @@ it('retains pending payment status when its status check fails and offers verifi
   });
   expect(tree.root.findByType('StatusIcon' as any).props.status).toBe('pending');
   expect(String(tree.root.findByProps({ accessibilityRole: 'alert' }).props.children)).toContain(
-    'Could not verify this transfer',
+    'Could not verify this swap',
   );
   await act(async () =>
     tree.root
@@ -140,7 +140,7 @@ it.each([null, 0, 2])(
   },
 );
 
-it('prevents overlapping checks and leaves the transfer pending after a failed check', async () => {
+it('prevents overlapping checks and leaves the swap pending after a failed check', async () => {
   let fail!: (reason: Error) => void;
   const check = jest.fn(
     () =>

@@ -90,7 +90,7 @@ jest.mock('~/services/wallet/connectedMintRemoval', () => ({
   inspectConnectedMints: (...args: any[]) => mockInspect(...args),
   removeConnectedMints: (...args: any[]) => mockRemove(...args),
   mintRemovalMessages: {
-    funds: 'Transfer funds before removing',
+    funds: 'Swap funds before removing',
     pending: 'Pending payments or requests',
     unknown: 'Could not verify wallet state',
   },
@@ -176,7 +176,7 @@ it('offers a real recheck when the mint is offline', async () => {
   props().onRefresh();
   expect(mockRefresh).toHaveBeenCalledWith({ cancelRefetch: false });
 });
-it.each(['onTransfer', 'onRecover', 'onDetails'] as const)(
+it.each(['onSwap', 'onRecover', 'onDetails'] as const)(
   'dismisses before %s navigation and retains mint identity',
   async (action) => {
     await render();
@@ -185,7 +185,7 @@ it.each(['onTransfer', 'onRecover', 'onDetails'] as const)(
     expect(mockPush).not.toHaveBeenCalled();
     await act(async () => tree.root.findByType('Sheet' as any).props.onClose());
     expect(mockPush).toHaveBeenCalledWith(
-      action === 'onTransfer'
+      action === 'onSwap'
         ? { pathname: '/(modals)/swap', params: { sourceMintUrl: mockUrl } }
         : {
             pathname: action === 'onRecover' ? '/recover-funds' : '/(modals)/mint-details',
@@ -194,11 +194,11 @@ it.each(['onTransfer', 'onRecover', 'onDetails'] as const)(
     );
   },
 );
-it('keeps Transfer available for an empty mint and preserves its navigation', async () => {
+it('keeps Swap available for an empty mint and preserves its navigation', async () => {
   useWalletStore.setState({ balances: { [mockUrl]: 0 } });
   await render();
-  expect(props().transferDisabled).toBe(false);
-  await act(async () => props().onTransfer());
+  expect(props().swapDisabled).toBe(false);
+  await act(async () => props().onSwap());
   await act(async () => tree.root.findByType('Sheet' as any).props.onClose());
   expect(mockPush).toHaveBeenCalledWith({
     pathname: '/(modals)/swap',

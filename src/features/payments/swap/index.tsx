@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFeedbackOwner } from '~/shared/hooks/useFeedbackOwner';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { selectTransferSource } from './mintSelection';
+import { selectSwapSource } from './mintSelection';
 import { usePreventRemove } from '@react-navigation/native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { YStack } from 'tamagui';
@@ -10,17 +10,14 @@ import { PaymentStageLayout } from '~/shared/ui/PaymentStageLayout';
 import { PaymentFlowHeader } from '~/shared/ui/PaymentFlowHeader';
 import { HeaderIconButton } from '~/shared/ui/HeaderIconButton';
 import type { BUISheetRef } from '~/shared/ui/BUI/BUISheet';
-import { TransferInfoSheet } from '~/shared/components/info-sheets/TransferInfoSheet';
+import { SwapInfoSheet } from '~/shared/components/info-sheets/SwapInfoSheet';
 import { CircleHelp } from '~/shared/icons';
 import { PaymentMintRow } from '~/shared/ui/PaymentMintRow';
 import { ListTable, ListTableRow } from '~/shared/ui/ListTable';
 import { PaymentAmount } from '~/shared/ui/PaymentAmount';
 import { AppButton } from '~/shared/ui/AppButton';
 import { currencyService } from '~/services/wallet/currencyService';
-import {
-  getMintTransferService,
-  type MintTransferRecord,
-} from '~/services/wallet/mintTransferService';
+import { getMintSwapService, type MintSwapRecord } from '~/services/wallet/mintSwapService';
 import { AmountStage } from './AmountStage';
 import { ResultStage } from './ResultStage';
 
@@ -31,16 +28,16 @@ export default function SwapScreen() {
   const mints = useWalletStore((s) => s.mints);
   const balances = useWalletStore((s) => s.balances);
   const activeMintUrl = useWalletStore((s) => s.activeMintUrl);
-  const service = useMemo(() => getMintTransferService(), []);
+  const service = useMemo(() => getMintSwapService(), []);
   const [step, setStep] = useState<'amount' | 'confirm' | 'result'>('amount');
   const [amount, setAmount] = useState('0');
   const [sourceMintUrl, setSourceMintUrl] = useState(() =>
-    selectTransferSource(mints, balances, activeMintUrl, params.sourceMintUrl),
+    selectSwapSource(mints, balances, activeMintUrl, params.sourceMintUrl),
   );
   const [targetMintUrl, setTargetMintUrl] = useState(
     () => mints.find((m) => m.trusted && m.mintUrl !== sourceMintUrl)?.mintUrl || '',
   );
-  const [record, setRecord] = useState<MintTransferRecord>();
+  const [record, setRecord] = useState<MintSwapRecord>();
   useFeedbackOwner(record?.id);
   const [error, setError] = useState<string | null>(null);
   const [quoting, setQuoting] = useState(false);
@@ -52,7 +49,7 @@ export default function SwapScreen() {
   useEffect(() => {
     if (step !== 'confirm') return;
     let active = true;
-    let prepared: MintTransferRecord | undefined;
+    let prepared: MintSwapRecord | undefined;
     setRecord(undefined);
     setError(null);
     setQuoting(true);
@@ -66,7 +63,7 @@ export default function SwapScreen() {
       },
       (failure) => {
         if (active) {
-          setError(failure instanceof Error ? failure.message : 'Could not prepare transfer.');
+          setError(failure instanceof Error ? failure.message : 'Could not prepare swap.');
           setQuoting(false);
         }
       },
@@ -78,7 +75,7 @@ export default function SwapScreen() {
   }, [step, sourceMintUrl, targetMintUrl, amount, service]);
 
   const result = useQuery({
-    queryKey: ['mintTransfer', record?.id],
+    queryKey: ['mintSwap', record?.id],
     queryFn: () => service.refresh(record!.id),
     enabled: step === 'result' && !!record && !['completed', 'discarded'].includes(record.state),
     refetchInterval: (query) =>
@@ -103,9 +100,9 @@ export default function SwapScreen() {
     try {
       const value = await service.execute(record.id);
       setRecord(value);
-      queryClient.setQueryData(['mintTransfer', value.id], value);
+      queryClient.setQueryData(['mintSwap', value.id], value);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not complete transfer.');
+      setError(failure instanceof Error ? failure.message : 'Could not complete swap.');
       setRecord(undefined);
     } finally {
       setStep('result');
@@ -118,7 +115,7 @@ export default function SwapScreen() {
   const infoAction = () => (
     <HeaderIconButton
       icon={CircleHelp}
-      accessibilityLabel="About mint-to-mint transfers"
+      accessibilityLabel="About mint-to-mint swaps"
       disabled={isProcessing}
       onPress={() => infoSheet.current?.present()}
     />
@@ -155,7 +152,7 @@ export default function SwapScreen() {
       {step === 'amount' ? (
         <YStack flex={1} px="$4">
           <PaymentFlowHeader
-            title="Transfer"
+            title="Swap"
             navigationAction="close"
             onBack={close}
             headerRight={infoAction}
@@ -174,13 +171,7 @@ export default function SwapScreen() {
       ) : (
         <>
           <PaymentFlowHeader
-            title={
-              isProcessing
-                ? 'Processing transfer'
-                : quoting
-                  ? 'Preparing transfer'
-                  : 'Confirm transfer'
-            }
+            title={isProcessing ? 'Processing swap' : quoting ? 'Preparing swap' : 'Confirm swap'}
             onBack={() => setStep('amount')}
             disabled={isProcessing}
             headerRight={infoAction}
@@ -198,11 +189,11 @@ export default function SwapScreen() {
                 size="large"
                 fullWidth
                 loading={quoting || isProcessing}
-                loadingText={quoting ? 'Preparing transfer' : 'Transferring ecash'}
+                loadingText={quoting ? 'Preparing swap' : 'Swapping ecash'}
                 disabled={quoting || isProcessing || !record}
                 onPress={submit}
               >
-                Transfer
+                Swap
               </AppButton>
             }
           >
@@ -243,13 +234,13 @@ export default function SwapScreen() {
                 emphasis="secondary"
                 onPress={() => setStep('amount')}
               >
-                Edit transfer
+                Edit swap
               </AppButton>
             )}
           </PaymentStageLayout>
         </>
       )}
-      <TransferInfoSheet ref={infoSheet} busy={isProcessing} />
+      <SwapInfoSheet ref={infoSheet} busy={isProcessing} />
     </YStack>
   );
 }

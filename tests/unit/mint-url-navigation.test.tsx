@@ -49,7 +49,7 @@ const mockRemoveConnected = jest.fn();
 jest.mock('~/services/wallet/connectedMintRemoval', () => ({
   inspectConnectedMints: jest.fn(),
   removeConnectedMints: (...args: unknown[]) => mockRemoveConnected(...args),
-  mintRemovalMessages: { funds: 'Transfer funds before removing', pending: 'Pending payments' },
+  mintRemovalMessages: { funds: 'Swap funds before removing', pending: 'Pending payments' },
 }));
 const mockRouter = { push: mockPush, canGoBack: () => true, back: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, Stack: { Screen: 'Screen' } }));
@@ -573,7 +573,7 @@ it('keeps balances hidden in the Mints manager', async () => {
   expect(tree.root.findByProps({ testID: 'mints-total-primary' }).props.children).toBe('****');
 });
 
-it('shows the total balance above Transfer and Add mint, followed by the mint list', async () => {
+it('shows the total balance above Swap and Add mint, followed by the mint list', async () => {
   useWalletStore.setState({
     mints: [
       { mintUrl: 'https://one.example', trusted: true },
@@ -591,10 +591,9 @@ it('shows the total balance above Transfer and Add mint, followed by the mint li
     .findAllByType('AppPressable' as any)
     .filter(
       (node) =>
-        node.props.accessibilityLabel === 'Transfer' ||
-        node.props.accessibilityLabel === 'Add mint',
+        node.props.accessibilityLabel === 'Swap' || node.props.accessibilityLabel === 'Add mint',
     );
-  expect(actions.map((node) => node.props.accessibilityLabel)).toEqual(['Transfer', 'Add mint']);
+  expect(actions.map((node) => node.props.accessibilityLabel)).toEqual(['Swap', 'Add mint']);
   await act(async () => actions[0].props.onPress());
   expect(mockPush).toHaveBeenCalledWith('/(modals)/swap');
   await act(async () => actions[1].props.onPress());

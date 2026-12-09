@@ -167,8 +167,8 @@ function setupAppStateListener(): void {
  * transaction conflicts. Matches Sovran's pattern.
  */
 async function enableWatchers(mgr: Manager, options: { fast?: boolean } = {}): Promise<void> {
-  const { getMintTransferService } = await import('./mintTransferService');
-  getMintTransferService().start();
+  const { getMintSwapService } = await import('./mintSwapService');
+  getMintSwapService().start();
   const delay = options.fast ? 0 : 50;
 
   // Enable mint quote watcher
@@ -477,8 +477,8 @@ export const initService = {
       else await recoveryCoordinator.drainBackground();
       const { stopLightningAddress } = await import('./lightningAddressLifecycle');
       await stopLightningAddress();
-      const { stopMintTransferService } = await import('./mintTransferService');
-      stopMintTransferService();
+      const { stopMintSwapService } = await import('./mintSwapService');
+      stopMintSwapService();
       const { requestLifecycleService: previousRequestLifecycle } =
         await import('./requestLifecycleService');
       previousRequestLifecycle.stop();
@@ -609,8 +609,8 @@ export const initService = {
       feedbackCoordinator.clear();
       const { stopLightningAddress } = await import('./lightningAddressLifecycle');
       await stopLightningAddress();
-      const { stopMintTransferService } = await import('./mintTransferService');
-      stopMintTransferService();
+      const { stopMintSwapService } = await import('./mintSwapService');
+      stopMintSwapService();
       const { requestLifecycleService } = await import('./requestLifecycleService');
       requestLifecycleService.stop();
       const { useNostrRequestStore } = await import('~/state/nostrRequestStore');
@@ -651,8 +651,8 @@ export const initService = {
       feedbackCoordinator.clear();
       const { stopLightningAddress } = await import('./lightningAddressLifecycle');
       await stopLightningAddress();
-      const { stopMintTransferService } = await import('./mintTransferService');
-      stopMintTransferService();
+      const { stopMintSwapService } = await import('./mintSwapService');
+      stopMintSwapService();
       const { requestLifecycleService } = await import('./requestLifecycleService');
       requestLifecycleService.stop();
       const { useNostrRequestStore } = await import('~/state/nostrRequestStore');

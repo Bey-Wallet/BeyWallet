@@ -35,7 +35,7 @@ header size, with centered titles.
 | Request ecash                                      | Left X for request and success stages; generation/sending retains disabled controls.                                        |
 | Lightning top-up                                   | Amount uses X; confirmation uses back; invoice and result use X. Back from confirmation restores the initial X.             |
 | Lightning payment                                  | Input uses X; confirmation back returns to invoice input and restores X; receipt uses X.                                    |
-| Transfer                                           | Amount uses X; confirmation uses back; result uses X.                                                                       |
+| Swap                                           | Amount uses X; confirmation uses back; result uses X.                                                                       |
 | On-chain deposit                                   | Initial confirmation uses X; preparing deposit disables the control; deposit address and result use X.                      |
 | On-chain payment                                   | Input uses X; confirmation uses back; sending disables it; pending/result uses X; error retry uses back to return to input. |
 | Historical pending transactions                    | Back arrow returns to History, including pending invoices, tokens, and on-chain transactions.                               |

@@ -89,7 +89,7 @@ Notification presentation, privacy/preferences, payment ownership, interaction f
 - `src/services/platform/notificationService.ts`
 - `src/services/wallet/initService.ts`
 - `src/services/wallet/lightningAddressService.ts`
-- `src/services/wallet/mintTransferService.ts`
+- `src/services/wallet/mintSwapService.ts`
 - `src/services/wallet/nostrClaimService.ts`
 - `src/services/wallet/nostrService.ts`
 - `src/services/wallet/quotesService.ts`

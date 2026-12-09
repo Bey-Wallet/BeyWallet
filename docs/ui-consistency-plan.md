@@ -44,7 +44,7 @@ each completed stage. Inspect each screen before editing; update only the incons
 
 ### 3. Payment entry
 
-- [ ] Review Send, Receive, Transfer, Lightning, on-chain, and Nostr amount/input stages.
+- [ ] Review Send, Receive, Swap, Lightning, on-chain, and Nostr amount/input stages.
 - [ ] Align amount typography, currency presentation, input spacing, mint selectors, and actions.
 - [ ] Keep shared bottom sheets and step-navigation conventions consistent.
 - [ ] Preserve parsing, unit conversion, recipient validation, fees, and payment execution.

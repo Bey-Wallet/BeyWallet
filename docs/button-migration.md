@@ -12,7 +12,7 @@ fills, transparent tertiary actions, 500-weight
 TikTok Sans labels, and size-specific corners (large: 56 high / radius 16; medium: 48 / radius 24).
 Compact icon controls retain proportional glyphs and hit slop reaching 48 points. Large labeled
 actions default to full width; explicit width, flex layouts and `fullWidth={false}` support paired
-and inline controls. Main mint connection, scanner recovery and Transfer recovery actions now
+and inline controls. Main mint connection, scanner recovery and Swap recovery actions now
 use large buttons. Home shortcuts use BUI action controls, retaining Scan's 20-point glyph and
 3-point stroke. The Home mint selector keeps a compact 36-point height, 12-point corners and
 theme-inverse accent fill/foreground, with hit slop reaching 48 points and its offline error color.
@@ -38,7 +38,7 @@ The wallet and BUI themes share these neutral roles across Home, mint details/pr
 People, history, NFC and shared fields/loading surfaces. Cards and grouped navigation rows use
 `$gray2`, with `$gray3` hover and `$gray4` press feedback. Secondary buttons
 and header/navigation controls use `$gray3`, with `$gray4` feedback and `$gray2` disabled fills.
-The Home secondary-currency control and the Scan/Transfer/Receive/Send action circles also use
+The Home secondary-currency control and the Scan/Receive/Send action tiles also use
 `$gray2`; the currency control retains gray3/4 interaction feedback.
 Dark mode uses its existing gray2/3/4 values with the same hierarchy. Semantic status colors,
 the POS palette, the compact inverse Home mint trigger, and tab/header layouts stay intact.

@@ -1,7 +1,7 @@
 import type { ExpoSqliteDb } from '../db';
 import type { HistoryEntry } from 'coco-cashu-core';
 
-export interface MintTransferRecord {
+export interface MintSwapRecord {
   id: string;
   sourceMintUrl: string;
   targetMintUrl: string;
@@ -17,10 +17,10 @@ export interface MintTransferRecord {
   createdAt: number;
 }
 
-export class MintTransferRepository {
+export class MintSwapRepository {
   constructor(private db: ExpoSqliteDb) {}
 
-  async insert(record: MintTransferRecord): Promise<void> {
+  async insert(record: MintSwapRecord): Promise<void> {
     await this.db.run(
       `INSERT INTO bey_mint_transfers
        (id, sourceMintUrl, targetMintUrl, mintQuoteId, meltQuoteId, operationId,
@@ -44,12 +44,12 @@ export class MintTransferRepository {
     );
   }
 
-  async get(id: string): Promise<MintTransferRecord | undefined> {
-    return this.db.get<MintTransferRecord>('SELECT * FROM bey_mint_transfers WHERE id = ?', [id]);
+  async get(id: string): Promise<MintSwapRecord | undefined> {
+    return this.db.get<MintSwapRecord>('SELECT * FROM bey_mint_transfers WHERE id = ?', [id]);
   }
 
-  async unfinished(): Promise<MintTransferRecord[]> {
-    return this.db.all<MintTransferRecord>(
+  async unfinished(): Promise<MintSwapRecord[]> {
+    return this.db.all<MintSwapRecord>(
       `SELECT t.* FROM bey_mint_transfers t
        WHERE t.state IN ('draft', 'prepared', 'committed')
        OR (t.state = 'failed' AND (
@@ -62,7 +62,7 @@ export class MintTransferRepository {
     );
   }
 
-  async save(record: MintTransferRecord): Promise<void> {
+  async save(record: MintSwapRecord): Promise<void> {
     await this.db.run(
       `UPDATE bey_mint_transfers SET meltQuoteId = ?, operationId = ?, feeReserve = ?,
        feePaid = COALESCE(?, feePaid), expiresAt = ?, state = ?, stage = ? WHERE id = ?`,
@@ -87,7 +87,7 @@ export class MintTransferRepository {
     return result.changes === 1;
   }
 
-  async ensureAnchor(record: MintTransferRecord): Promise<void> {
+  async ensureAnchor(record: MintSwapRecord): Promise<void> {
     await this.db.run(
       `INSERT INTO coco_cashu_history
        (mintUrl, type, unit, amount, createdAt, quoteId, state, operationId)
@@ -112,7 +112,7 @@ export class MintTransferRepository {
 
   async project(entry: HistoryEntry): Promise<HistoryEntry> {
     if (entry.type !== 'melt') return entry;
-    const record = await this.db.get<MintTransferRecord>(
+    const record = await this.db.get<MintSwapRecord>(
       `SELECT * FROM bey_mint_transfers WHERE sourceMintUrl = ? AND meltQuoteId = ?
        AND state IN ('committed', 'completed', 'failed')`,
       [entry.mintUrl, entry.quoteId],

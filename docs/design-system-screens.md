@@ -76,7 +76,7 @@ The canonical Mints manager is `src/app/(modals)/mints.tsx`, owned by
 `~/features/mints/MintsScreen`. Home and Settings use this destination. The old
 Settings mints route shares its implementation. Add mint owns discovery, URL entry
 and scanning, without a duplicate connected-mint list. Mint details can open the
-existing Transfer flow with its source preselected; all payment checks remain.
+existing Swap flow with its source preselected; all payment checks remain.
 
 Mint preview and connected details share `MintDetailsView`. Connected mints keep
 right-side artwork and a 40-point balance that fits long amounts. Both views use a
@@ -183,7 +183,7 @@ Review every stage and its loading/pending/success/failure/cancellation states i
 - [ ] `src/features/payments/melt/ResultStage.tsx`
 - [ ] `src/features/payments/melt/index.tsx`
 
-### Transfer (protocol/stored name: swap)
+### Swap
 
 - [ ] `src/features/payments/swap/AmountStage.tsx`
 - [ ] `src/features/payments/swap/ResultStage.tsx`
@@ -197,7 +197,7 @@ These targets do not all have their own route entries. Review their neutral surf
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | NFC                          | src/features/nfc/NfcSheetHost.tsx — reader, payment/receive, pending, result and error states; preserve native behavior.                                                                 |
 | Home                         | src/features/home/components/: balance/actions, NostrActivity, SupportView. Recovery/review cards are removed. ConnectedMintsCard remains an explicit exception.                         |
-| History and receipts         | src/features/history/components/: transaction/transfer receipts, pending mint/on-chain layouts, notes/details and skeletons. Exported receipts need a separate contrast/geometry review. |
+| History and receipts         | src/features/history/components/: transaction and swap receipts, pending mint/on-chain layouts, notes/details and skeletons. Exported receipts need a separate contrast/geometry review. |
 | People and conversations     | src/features/people/components/: profile/people rows, conversation items and payment actions, contact/message sheets. Preserve artwork, unread and message semantics.                    |
 | Mints                        | src/features/mints/components/: preview methods/health, overview/details, contacts, terms and QR overlay. Preserve mint artwork and code contrast.                                       |
 | Nostr incoming activity      | src/features/nostr/components/NostrPaymentReceived.tsx and NostrClaimSheet.tsx.                                                                                                          |
@@ -211,7 +211,7 @@ These targets do not all have their own route entries. Review their neutral surf
 
 1. Shared groups/lists/fields and Settings: establish one complete reference.
 2. Home supporting surfaces (respect connected mints), History and transaction details.
-3. Send, Receive, Transfer, Lightning and on-chain flows, one complete flow at a time.
+3. Send, Receive, Swap, Lightning and on-chain flows, one complete flow at a time.
 4. Mints, People/conversations and Nostr management/activity.
 5. Backup/recovery/security, onboarding, NFC, updates and supporter screens with their additional authentication/native/device checks.
 6. POS, camera/QR and export surfaces: apply structure within preserved visual constraints.

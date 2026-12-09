@@ -22,8 +22,8 @@ export function MintDetailsView({
   onCopyUrl,
   balance,
   badges,
-  onTransfer,
-  transferDisabled,
+  onSwap,
+  swapDisabled,
   onRestore,
   restoring,
   restoreDisabled,
@@ -39,8 +39,8 @@ export function MintDetailsView({
   onCopyUrl: () => void;
   balance?: { amount: string; unit?: string; secondary?: string };
   badges?: React.ReactNode;
-  onTransfer?: () => void;
-  transferDisabled?: boolean;
+  onSwap?: () => void;
+  swapDisabled?: boolean;
   onRestore?: () => void;
   restoring?: boolean;
   restoreDisabled?: boolean;
@@ -110,8 +110,8 @@ export function MintDetailsView({
           </XStack>
         )}
         <MintQuickActions
-          onTransfer={onTransfer}
-          transferDisabled={transferDisabled}
+          onSwap={onSwap}
+          swapDisabled={swapDisabled}
           onRestore={onRestore}
           restoring={restoring}
           restoreDisabled={restoreDisabled}

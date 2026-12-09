@@ -293,7 +293,7 @@ All planned payment layout passes are implemented; native acceptance checks rema
   tap, interrupted delivery/retry, pending/unconfirmed settlement, disabled NFC, locked
   dismissal and background/resume. Check compact layout, both themes and large text.
 
-## Mint-to-mint Transfer layout
+## Mint-to-mint Swap layout
 
 - Review stays on the existing confirmation screen. Its compact amount, source/target mint
   rows, maximum fee and maximum total use the approved payment layout. Preparation and
@@ -306,7 +306,7 @@ All planned payment layout passes are implemented; native acceptance checks rema
   lock and catches network failures without changing pending into failed. Offline checking
   is disabled. Existing service guards control recovery and eligibility for a new attempt.
 - Live and History receipts share technical details built from the public transfer journal
-  and the two original local quotes. Groups contain Transfer ID/state/stage, source/destination
+  and the two original local quotes. Groups contain Swap ID/state/stage, source/destination
   mint URLs, operation/quote references, fee reserve, recorded actual fee/total and expiry.
   Source/destination quote groups include saved states, amounts, requests and expiry; a
   source payment proof is exported only if it matches the invoice hash. No keys, proof
@@ -403,7 +403,7 @@ All planned payment layout passes are implemented; native acceptance checks rema
 ## Grouped technical details
 
 - Technical details is a header action-menu item, never a receipt-body button or
-  inline disclosure. Check live and saved Lightning, Ecash, on-chain and Transfer
+  inline disclosure. Check live and saved Lightning, Ecash, on-chain and Swap
   receipts, pending invoices/tokens, payment requests and wallet activity. Existing
   share/delete/refresh actions must remain in the same dropdown. Empty/processing
   states must not show an unusable details action.

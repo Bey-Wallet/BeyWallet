@@ -36,13 +36,13 @@ export interface ConnectedMintSheetViewProps {
   busy?: boolean;
   removeDisabled?: boolean;
   removeHint?: string;
-  transferDisabled?: boolean;
+  swapDisabled?: boolean;
   recoverDisabled?: boolean;
   onClose: () => void;
   onCopy: () => void;
   onRemove: () => void;
   onRefresh: () => void;
-  onTransfer: () => void;
+  onSwap: () => void;
   onRecover: () => void;
   onQr: () => void;
   onRename: () => void;
@@ -157,10 +157,10 @@ export function ConnectedMintSheetView(props: ConnectedMintSheetViewProps) {
         </XStack>
         <XStack gap={appSpacing.compact} items="stretch" width="100%">
           <ActionTile
-            label="Transfer"
+            label="Swap"
             icon={ArrowRightLeft}
-            onPress={props.onTransfer}
-            disabled={!!(props.transferDisabled || props.busy)}
+            onPress={props.onSwap}
+            disabled={!!(props.swapDisabled || props.busy)}
           />
           <ActionTile
             label="Recover"

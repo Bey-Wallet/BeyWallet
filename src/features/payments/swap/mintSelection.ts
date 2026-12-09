@@ -1,7 +1,7 @@
 import { mintUrlKey } from '~/shared/utils/mintUrl';
 
 /** An explicit trusted source takes priority without changing the wallet's active mint. */
-export function selectTransferSource(
+export function selectSwapSource(
   mints: { mintUrl: string; trusted?: boolean }[],
   balances: Record<string, number>,
   activeMintUrl: string | null,

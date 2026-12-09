@@ -11,7 +11,7 @@ export const diagnosticOperations = {
   lightning_status: 'Lightning payment status',
   ecash_receive: 'Ecash receive',
   ecash_send: 'Ecash send',
-  mint_transfer: 'Mint transfer',
+  mint_transfer: 'Mint swap',
   settings_action: 'Settings action',
 } as const;
 export type DiagnosticOperation = keyof typeof diagnosticOperations;

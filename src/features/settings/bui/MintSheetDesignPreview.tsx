@@ -89,9 +89,7 @@ export function MintSheetDesignPreview() {
             units="sat"
             payments="Lightning"
             removeDisabled={funded || reviewRemoval}
-            removeHint={
-              funded ? 'Transfer your balance before removing this mint' : 'Review removal'
-            }
+            removeHint={funded ? 'Swap your balance before removing this mint' : 'Review removal'}
             onClose={() => sheet.current?.dismiss()}
             onCopy={() => void copy()}
             onRemove={() => {
@@ -99,7 +97,7 @@ export function MintSheetDesignPreview() {
               setNotice('');
             }}
             onRefresh={() => setVariant('Connected')}
-            onTransfer={() => setNotice('Transfer preview only. No funds moved.')}
+            onSwap={() => setNotice('Swap preview only. No funds moved.')}
             onRecover={() => setNotice('Recovery preview only. No recovery started.')}
             onQr={() => setNotice('QR preview only.')}
             onRename={() => {

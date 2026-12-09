@@ -3,9 +3,9 @@ import { publishWalletFeedback } from '~/services/feedback/feedbackCoordinator';
 import type { Manager, WalletService } from 'coco-cashu-core';
 import type { ExpoSqliteRepositories } from '~/storage/sqlite';
 import {
-  MintTransferRepository,
-  type MintTransferRecord,
-} from '~/storage/sqlite/repositories/MintTransferRepository';
+  MintSwapRepository,
+  type MintSwapRecord,
+} from '~/storage/sqlite/repositories/MintSwapRepository';
 import { supportsPaymentMethod } from './paymentMintPolicy';
 import { recoveryCoordinator } from './recoveryCoordinator';
 import {
@@ -14,10 +14,10 @@ import {
   diagnosticFailureGeneration,
 } from '~/services/feedback/diagnosticFailures';
 
-export type { MintTransferRecord } from '~/storage/sqlite/repositories/MintTransferRepository';
-export const TRANSFER_WAIT_MS = 20_000;
+export type { MintSwapRecord } from '~/storage/sqlite/repositories/MintSwapRepository';
+export const SWAP_WAIT_MS = 20_000;
 const listeners = new Set<() => void>();
-export function subscribeMintTransfers(listener: () => void): () => void {
+export function subscribeMintSwaps(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -34,11 +34,11 @@ function changed(): void {
 }
 
 /** A UI deadline observes work; it never cancels or repeats a submitted payment. */
-export function observeTransfer<T>(work: Promise<T>, fallback: () => T | Promise<T>): Promise<T> {
+export function observeSwap<T>(work: Promise<T>, fallback: () => T | Promise<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       Promise.resolve().then(fallback).then(resolve, reject);
-    }, TRANSFER_WAIT_MS);
+    }, SWAP_WAIT_MS);
     work.then(
       (value) => {
         clearTimeout(timer);
@@ -60,11 +60,11 @@ function authorize(): void {
     throw new Error('Unlock your wallet first.');
 }
 
-export class MintTransferService {
+export class MintSwapService {
   private startedAt = Date.now();
-  readonly journal: MintTransferRepository;
-  private submissions = new Map<string, Promise<MintTransferRecord>>();
-  private checks = new Map<string, Promise<MintTransferRecord>>();
+  readonly journal: MintSwapRepository;
+  private submissions = new Map<string, Promise<MintSwapRecord>>();
+  private checks = new Map<string, Promise<MintSwapRecord>>();
   private preparing = new Set<string>();
   private reviews = new Set<string>();
   private recovering = false;
@@ -77,12 +77,12 @@ export class MintTransferService {
     private repositories: ExpoSqliteRepositories,
     private unlock = authorize,
   ) {
-    this.journal = new MintTransferRepository(repositories.db);
+    this.journal = new MintSwapRepository(repositories.db);
   }
 
-  async prepare(source: string, target: string, amount: number): Promise<MintTransferRecord> {
+  async prepare(source: string, target: string, amount: number): Promise<MintSwapRecord> {
     let cancelled = false;
-    let record: MintTransferRecord | undefined;
+    let record: MintSwapRecord | undefined;
     const work = (async () => {
       this.unlock();
       source = source.trim().replace(/\/+$/, '');
@@ -103,8 +103,8 @@ export class MintTransferService {
         !supportsPaymentMethod(sourceInfo, 'melt-lightning') ||
         !supportsPaymentMethod(targetInfo, 'mint-lightning')
       )
-        throw new Error('These mints do not support Lightning transfers.');
-      if (cancelled) throw new Error('Transfer preparation expired.');
+        throw new Error('These mints do not support Lightning swaps.');
+      if (cancelled) throw new Error('Swap preparation expired.');
       const balance = (await this.repositories.proofRepository.getAvailableProofs(source)).reduce(
         (sum, proof) => sum + proof.amount,
         0,
@@ -128,9 +128,9 @@ export class MintTransferService {
       };
       this.preparing.add(record.id);
       await this.journal.insert(record);
-      if (cancelled) throw new Error('Transfer preparation expired.');
+      if (cancelled) throw new Error('Swap preparation expired.');
       if (quote.amount !== amount || quote.unit !== 'sat' || !quote.request)
-        throw new Error('The destination quote does not match this transfer.');
+        throw new Error('The destination quote does not match this swap.');
       const operation = await this.manager.quotes.prepareMeltBolt11(source, quote.request);
       record.operationId = operation.id;
       record.meltQuoteId = operation.quoteId;
@@ -143,7 +143,7 @@ export class MintTransferService {
         (value): value is number => !!value,
       );
       record.expiresAt = expiries.length ? Math.min(...expiries) : null;
-      if (cancelled) throw new Error('Transfer preparation expired.');
+      if (cancelled) throw new Error('Swap preparation expired.');
       if (
         operation.amount !== amount ||
         operation.mintUrl.replace(/\/+$/, '') !== source ||
@@ -152,15 +152,15 @@ export class MintTransferService {
         record.feeReserve < 0 ||
         !Number.isSafeInteger(amount + record.feeReserve)
       )
-        throw new Error('The source quote does not match this transfer.');
+        throw new Error('The source quote does not match this swap.');
       if (amount + record.feeReserve > balance)
         throw new Error('Reduce the amount to cover the maximum fee.');
       if (record.expiresAt && record.expiresAt <= Date.now() / 1000)
-        throw new Error('Quotes expired. Review a new transfer.');
+        throw new Error('Quotes expired. Review a new swap.');
       record.state = 'prepared';
       await this.journal.save(record);
       await this.journal.ensureAnchor(record);
-      if (cancelled) throw new Error('Transfer preparation expired.');
+      if (cancelled) throw new Error('Swap preparation expired.');
       this.reviews.add(record.id);
       return record;
     })()
@@ -171,29 +171,29 @@ export class MintTransferService {
       .finally(() => {
         if (record) this.preparing.delete(record.id);
       });
-    return observeTransfer(work, () => {
+    return observeSwap(work, () => {
       cancelled = true;
-      throw new Error('Could not prepare the transfer in time. Check your connection and retry.');
+      throw new Error('Could not prepare the swap in time. Check your connection and retry.');
     });
   }
 
-  execute(id: string): Promise<MintTransferRecord> {
+  execute(id: string): Promise<MintSwapRecord> {
     const existing = this.submissions.get(id);
-    if (existing) return observeTransfer(existing, () => this.requireRecord(id));
+    if (existing) return observeSwap(existing, () => this.requireRecord(id));
     const task = observeDiagnosticOperation('mint_transfer', () => this.executeOnce(id));
     this.submissions.set(id, task);
     void task.finally(() => this.submissions.delete(id)).catch(() => {});
-    return observeTransfer(task, () => this.requireRecord(id));
+    return observeSwap(task, () => this.requireRecord(id));
   }
 
-  private async executeOnce(id: string): Promise<MintTransferRecord> {
+  private async executeOnce(id: string): Promise<MintSwapRecord> {
     this.unlock();
     const record = await this.requireRecord(id);
     if (record.state !== 'prepared') return record;
-    if (!record.operationId) throw new Error('Review a new transfer.');
+    if (!record.operationId) throw new Error('Review a new swap.');
     if (record.expiresAt && record.expiresAt <= Date.now() / 1000) {
       await this.discard(id);
-      throw new Error('Quotes expired. Review a new transfer.');
+      throw new Error('Quotes expired. Review a new swap.');
     }
     if (
       !(await this.manager.mint.isTrustedMint(record.sourceMintUrl)) ||
@@ -202,7 +202,7 @@ export class MintTransferService {
       await this.discard(id);
       throw new Error('Select trusted mints and review again.');
     }
-    if (!(await this.journal.commit(id))) throw new Error('This transfer was already submitted.');
+    if (!(await this.journal.commit(id))) throw new Error('This swap was already submitted.');
     record.state = 'committed';
     changed();
     this.reviews.delete(id);
@@ -217,7 +217,7 @@ export class MintTransferService {
     return this.reconcile(id).catch(() => record);
   }
 
-  async refresh(id: string): Promise<MintTransferRecord> {
+  async refresh(id: string): Promise<MintSwapRecord> {
     if (this.submissions.has(id)) return this.requireRecord(id);
     let task = this.checks.get(id);
     if (!task) {
@@ -225,16 +225,16 @@ export class MintTransferService {
       this.checks.set(id, task);
       void task.finally(() => this.checks.delete(id)).catch(() => {});
     }
-    return observeTransfer(task, () => this.requireRecord(id));
+    return observeSwap(task, () => this.requireRecord(id));
   }
 
-  private async reconcile(id: string): Promise<MintTransferRecord> {
+  private async reconcile(id: string): Promise<MintSwapRecord> {
     const record = await this.requireRecord(id);
     if (!['committed', 'failed'].includes(record.state) || !record.operationId) return record;
     const previousState = record.state;
     const previousStage = record.stage;
     try {
-      // Check both original legs before treating a source rollback as a failed transfer.
+      // Check both original legs before treating a source rollback as a failed swap.
       // Late settlement must remain observable even after an earlier failure was saved.
       const quote = await this.repositories.mintQuoteRepository.getMintQuote(
         record.targetMintUrl,
@@ -261,7 +261,7 @@ export class MintTransferService {
       let operation = await this.manager.quotes
         .getMeltOperation(record.operationId)
         .catch(() => undefined);
-      // A saved issuance receipt for this transfer's invoice completes the aggregate,
+      // A saved issuance receipt for this swap's invoice completes the aggregate,
       // even if the source saga's cached status is behind (Cashu.me Android parity).
       if (destinationIssued) {
         record.state = 'completed';
@@ -281,7 +281,7 @@ export class MintTransferService {
               ).checkMeltQuoteBolt11(operation.quoteId);
               canCheckPending = sourceQuote.state === 'PAID';
             } catch {
-              // Keep checking the original transfer; never release its proofs on ambiguity.
+              // Keep checking the original swap; never release its proofs on ambiguity.
             }
           }
         }
@@ -381,7 +381,7 @@ export class MintTransferService {
   }
 
   private async recordPaidFee(
-    record: MintTransferRecord,
+    record: MintSwapRecord,
     operation: {
       inputAmount: number;
       needsSwap: boolean;
@@ -404,9 +404,9 @@ export class MintTransferService {
     changed();
   }
 
-  private async requireRecord(id: string): Promise<MintTransferRecord> {
+  private async requireRecord(id: string): Promise<MintSwapRecord> {
     const record = await this.journal.get(id);
-    if (!record) throw new Error('Transfer record not found.');
+    if (!record) throw new Error('Swap record not found.');
     return record;
   }
 
@@ -414,7 +414,7 @@ export class MintTransferService {
     this.stop();
     const recover = (repairExecuting = false) => {
       void recoveryCoordinator
-        .maintenance('mint-transfer:recovery', () => this.recover(repairExecuting))
+        .maintenance('mint-swap:recovery', () => this.recover(repairExecuting))
         .catch(() => {});
     };
     const subscription = AppState.addEventListener('change', (state) => {
@@ -457,19 +457,19 @@ export class MintTransferService {
   }
 }
 
-let current: MintTransferService | undefined;
+let current: MintSwapService | undefined;
 let currentManager: Manager | undefined;
-export function getMintTransferService(): MintTransferService {
+export function getMintSwapService(): MintSwapService {
   const { initService } = require('./initService') as typeof import('./initService');
   const manager = initService.getManager();
   if (manager !== currentManager) {
     current?.stop();
-    current = new MintTransferService(manager, initService.getRepo());
+    current = new MintSwapService(manager, initService.getRepo());
     currentManager = manager;
   }
   return current!;
 }
 
-export function stopMintTransferService(): void {
+export function stopMintSwapService(): void {
   current?.stop();
 }

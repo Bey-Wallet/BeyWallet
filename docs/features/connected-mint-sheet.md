@@ -12,10 +12,10 @@ checkmark and optional light haptic, without an inline success message.
 The sheet shows live balances using the wallet's currency and hidden-balance preferences.
 Connection is the first information row. Offline mints have a refresh control; device-offline
 state disables network refresh. Units and payment methods come from advertised metadata;
-payment methods wrap fully. Transfer and Recover funds are the primary actions. QR and
+payment methods wrap fully. Swap and Recover funds are the primary actions. QR and
 Rename are immediately visible, with View full mint details last.
 
-Transfer passes the selected source mint to the existing flow. Recovery passes its mint URL.
+Swap passes the selected source mint to the existing flow. Recovery passes its mint URL.
 The full-details action closes the sheet before opening the existing screen. No action changes
 the active mint just to navigate. QR uses the existing mint URL overlay.
 
@@ -33,7 +33,7 @@ proof handling, seed/recovery semantics or payment execution, and add no depende
 Focused checks cover live metadata/balances, hidden balances, offline refresh, navigation
 after dismissal, header nickname persistence/failure, eligibility changes, duplicate removal,
 background/lock privacy, connected-mint entry points and unchanged discovery/bulk selection.
-Existing mint-details, transfer-source, BUI gallery and removal repository tests are included.
+Existing mint-details, swap-source, BUI gallery and removal repository tests are included.
 
 Local results: **89 tests passed across 9 suites**. TypeScript, the 94-route structure check,
 button conventions, scoped formatting and `git diff --check` pass. The missing Home
@@ -51,7 +51,7 @@ Device checks still needed in the EAS dev client:
 - Rename using the header input and Done, cancel, and verify keyboard/safe-area layout.
 - Verify long names/URLs and all advertised payment methods remain readable.
 - Retry an offline mint; check device-offline behavior and loading feedback.
-- Exercise Transfer, Recover funds, QR and the final full-details link.
+- Exercise Swap, Recover funds, QR and the final full-details link.
 - Verify hidden balances, background/lock, and empty-mint removal confirmation.
 
 No new native build is required for these JavaScript changes.

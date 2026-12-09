@@ -56,11 +56,11 @@ a 22-point line height and full-opacity decimals, with `$gray3` hover/pressed fe
 including decimals, uses `$color` at full opacity. Scan, Receive and Send fill the row as three
 equal neutral tiles with 16-point corners. The 24-point icons sit above 14-point labels, with a
 filled Send icon and bold outlines for Scan and Receive.
-Connected-mint screens and sheets use `ActionTile`. Mint Transfer remains available at zero balance.
+Connected-mint screens and sheets use `ActionTile`. Mint Swap remains available at zero balance.
 The connected mints manager uses a compact read-only `$gray2` card with 16-point corners and padding:
 a muted Total balance label on
 the left and an 18-point primary amount with a 13-point secondary amount on the right. It follows
-the saved currencies, privacy setting and cached balances. Transfer and Add mint tiles sit below
+the saved currencies, privacy setting and cached balances. Swap and Add mint tiles sit below
 the summary, followed by the Connected mints list. Selection mode keeps bulk removal in the footer.
 The manager's mint list sits directly on the canvas, matching Discover/Add mint with 12-point
 vertical row padding and full-width, 2-point `$borderColor` separators at 0.3 opacity. Mint artwork

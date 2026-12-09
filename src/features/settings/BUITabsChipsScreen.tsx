@@ -22,11 +22,11 @@ const filters = [
   'All activity',
   'Received',
   'Sent',
-  'Transfer',
+  'Swap',
   'Pending',
   'Failed',
   'Older activity',
-].map((title) => ({ id: title, title, ...(title === 'Transfer' ? { initials: 'B' } : {}) }));
+].map((title) => ({ id: title, title, ...(title === 'Swap' ? { initials: 'B' } : {}) }));
 const wallets = ['Everyday wallet', 'Travel wallet', 'Savings wallet'].map((title) => ({
   id: title,
   title,
@@ -257,8 +257,8 @@ export function BUITabsChipsScreen() {
           >
             <YStack px={16}>
               <BUIText kind="body2" color={c.muted}>
-                TikTok Sans and Phosphor remain BUI’s fonts and icons. Native text metrics, ripple and
-                popup focus need Android visual review.
+                TikTok Sans and Phosphor remain BUI’s fonts and icons. Native text metrics, ripple
+                and popup focus need Android visual review.
               </BUIText>
             </YStack>
           </BUISection>
