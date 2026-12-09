@@ -36,6 +36,8 @@ jest.mock('~/shared/icons', () => ({
   Zap: 'Zap',
   Nfc: 'Nfc',
   AtSign: 'AtSign',
+  QrCode: 'QrCode',
+  ReceiptText: 'ReceiptText',
   Store: 'Store',
 }));
 jest.mock('@gorhom/bottom-sheet', () => ({ BottomSheetScrollView: 'ScrollView' }));
@@ -57,9 +59,9 @@ jest.mock('~/shared/ui/AppBottomSheet', () => {
   const React = require('react');
   return {
     __esModule: true,
-    default: React.forwardRef(({ children }: any, ref: any) => {
+    default: React.forwardRef(({ children, ...props }: any, ref: any) => {
       React.useImperativeHandle(ref, () => ({ present: jest.fn(), dismiss: mockDismiss }));
-      return React.createElement('Sheet', null, children);
+      return React.createElement('Sheet', props, children);
     }),
   };
 });
@@ -94,22 +96,22 @@ it.each([
   expect(mockReplace).toHaveBeenCalledWith('/(tabs)');
 });
 
-it('uses one left close control at the sheet root and a back arrow for nested choices', async () => {
+it('configures Close at the sheet root and Back for nested choices', async () => {
   const ref = React.createRef<ActionSelectorSheetRef>();
   await act(async () => {
     tree = create(<ActionSelectorSheet ref={ref} />);
   });
   await act(async () => ref.current!.present('receive'));
-  const button = () => tree.root.findByType('IconButton' as any);
-  expect(button().props).toMatchObject({ accessibilityLabel: 'Close', icon: 'X' });
+  const sheet = () => tree.root.findByType('Sheet' as any);
+  expect(sheet().props.navigation).toBe('close');
   const bitcoin = tree.root
     .findAllByType('Pressable' as any)
     .find((node) => node.props.accessibilityLabel === 'Bitcoin')!;
   await act(async () => bitcoin.props.onPress());
-  expect(button().props).toMatchObject({ accessibilityLabel: 'Back', icon: 'ArrowLeft' });
-  await act(async () => button().props.onPress());
+  expect(sheet().props.navigation).toBe('back');
+  await act(async () => sheet().props.onNavigate());
   expect(mockDismiss).not.toHaveBeenCalled();
-  expect(button().props.accessibilityLabel).toBe('Close');
-  await act(async () => button().props.onPress());
+  expect(sheet().props.navigation).toBe('close');
+  await act(async () => sheet().props.onNavigate());
   expect(mockDismiss).toHaveBeenCalledTimes(1);
 });
