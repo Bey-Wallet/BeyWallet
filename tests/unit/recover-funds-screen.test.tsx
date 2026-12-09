@@ -13,6 +13,8 @@ const mockRecover = jest.fn();
 const mockAuth = jest.fn();
 const mockDismissTo = jest.fn();
 const mockGuard = jest.fn();
+const mockGetMnemonic = jest.fn();
+const mockRetryDiscovery = jest.fn();
 let mockOffline = false;
 let mockLockEnabled = true;
 let mockAuthenticated = false;
@@ -63,14 +65,16 @@ jest.mock('@tanstack/react-query', () => ({
 }));
 jest.mock('~/services/platform/seedService', () => ({
   seedService: {
-    getMnemonic: async () => 'fixture',
+    getMnemonic: () => mockGetMnemonic(),
     getNostrKeys: async () => ({ pubkey: 'public-id' }),
   },
 }));
 jest.mock('~/services/platform/biometricService', () => ({
   biometricService: { authenticateAsync: () => mockAuth() },
 }));
-jest.mock('~/services/wallet/recoveryDiscovery', () => ({ retryRecoveryDiscovery: jest.fn() }));
+jest.mock('~/services/wallet/recoveryDiscovery', () => ({
+  retryRecoveryDiscovery: () => mockRetryDiscovery(),
+}));
 jest.mock('~/shared/hooks/useOfflineStatus', () => ({ useOfflineStatus: () => mockOffline }));
 jest.mock('~/shared/icons', () => ({
   ScanSearch: 'ScanSearch',
@@ -91,7 +95,8 @@ jest.mock('~/shared/ui/Spinner', () => ({ Spinner: 'Spinner' }));
 jest.mock('~/shared/ui/PaymentInfoHeader', () => ({ PaymentInfoHeader: 'RecoveryHeader' }));
 jest.mock('tamagui', () => ({ XStack: 'XStack', YStack: 'YStack', Text: 'Text' }));
 jest.mock('~/features/settings/components/SettingsLayout', () => ({
-  SettingsPage: 'Page',
+  SettingsPage: ({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) =>
+    jest.requireActual('react').createElement('Page', null, children, footer),
   SettingsGroup: 'Group',
   SettingsRow: 'Row',
   SettingsMessage: 'Message',
@@ -119,6 +124,7 @@ beforeEach(() => {
   mockWallet.mintRestoreStatuses = [];
   mockWallet.restoringMintUrl = null;
   mockAuth.mockResolvedValue(true);
+  mockGetMnemonic.mockResolvedValue('fixture');
   useRecoverySessionStore.setState({
     session: {
       walletId: 'public-id',
@@ -164,6 +170,50 @@ it('opens review with all candidates checked, supports deselection and disables 
   expect(button('Recover selected mints').props.disabled).toBe(true);
   await act(async () => button('Recover selected mints').props.onPress());
   expect(mockAuth).not.toHaveBeenCalled();
+});
+
+it('renders long mint lists in batches and selects mints beyond the visible rows', async () => {
+  const urls = Array.from({ length: 26 }, (_, index) => `https://mint-${index}.test`);
+  updateRecoverySession({
+    candidates: urls.map((mintUrl) => ({ mintUrl, sources: ['File backup'] })),
+    selected: [],
+  });
+  await open();
+  expect(mintRows()).toHaveLength(12);
+  await act(async () => button('Select all').props.onPress());
+  expect(useRecoverySessionStore.getState().session?.selected).toEqual(urls);
+  await act(async () => button('Show more mints').props.onPress());
+  expect(mintRows()).toHaveLength(24);
+  await act(async () => button('Show more mints').props.onPress());
+  expect(mintRows()).toHaveLength(26);
+  expect(button('Show more mints')).toBeUndefined();
+});
+
+it('shows backup lookup feedback and restores the retry action when it finishes', async () => {
+  let finish!: () => void;
+  mockRetryDiscovery.mockReturnValueOnce(
+    new Promise<void>((resolve) => {
+      finish = resolve;
+    }),
+  );
+  updateRecoverySession({ discoveryMessage: 'Backup discovery failed. You can retry.' });
+  await open();
+  await act(async () => {
+    void button('Check again').props.onPress();
+  });
+  expect(button('Check again').props.loading).toBe(true);
+  expect(JSON.stringify(tree.toJSON())).toContain('Checking backups…');
+  expect(button('Recover selected mints').props.disabled).toBe(true);
+  await act(async () => finish());
+  expect(button('Check again').props.loading).toBe(false);
+});
+
+it('shows an error instead of spinning indefinitely when the wallet is unavailable', async () => {
+  useRecoverySessionStore.setState({ session: null });
+  mockGetMnemonic.mockResolvedValueOnce(null);
+  await open();
+  expect(JSON.stringify(tree.toJSON())).toContain('Wallet unavailable');
+  expect(tree.root.findAllByType('Spinner' as any)).toHaveLength(0);
 });
 
 it('keeps the spinner visible through the final balance refresh', async () => {

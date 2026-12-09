@@ -11,23 +11,41 @@ import { AppText } from '~/shared/ui/AppText';
 
 export function SettingsPage({
   children,
+  footer,
   keyboardShouldPersistTaps,
 }: {
   children: React.ReactNode;
+  footer?: React.ReactNode;
   keyboardShouldPersistTaps?: 'handled';
 }) {
   const insets = useSafeAreaInsets();
-  return (
+  const content = (
     <ScrollView
       flex={1}
       bg="$background"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps={keyboardShouldPersistTaps}
     >
-      <YStack p={appSpacing.page} gap="$5" pb={Math.max(insets.bottom, 16) + 16}>
+      <YStack p={appSpacing.page} gap="$5" pb={footer ? 16 : Math.max(insets.bottom, 16) + 16}>
         {children}
       </YStack>
     </ScrollView>
+  );
+  if (!footer) return content;
+  return (
+    <YStack flex={1} bg="$background">
+      {content}
+      <YStack
+        px={appSpacing.page}
+        pt="$3"
+        pb={Math.max(insets.bottom, 16)}
+        gap="$2"
+        borderTopWidth={appBorders.separator}
+        borderColor="$gray2"
+      >
+        {footer}
+      </YStack>
+    </YStack>
   );
 }
 
