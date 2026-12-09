@@ -174,6 +174,8 @@ is absent. Settings retains the fiat-currency picker and removes the redundant D
 unit toggle. The Home-only visibility guard does not change other currency controls.
 
 Home keeps the balance, Scan/Receive/Send actions, and connected mints together in that order.
+The Send, Receive, and Fund & withdraw action sheets use `$gray3` circular icon backgrounds
+with `$color` Phosphor glyphs. My addresses uses the same QR icon as the Home header.
 Single and bulk mint removal allow funded mints after a funds-loss confirmation. Pending payments,
 unfinished ecash and recovery activity remain protected; confirmation rechecks persisted state.
 Home's mints use a grouped neutral panel with 40-point artwork, compact 14-point row text
