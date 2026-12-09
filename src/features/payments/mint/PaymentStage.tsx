@@ -284,6 +284,7 @@ export function PaymentStage({
           {pos && !!note && <ListTableRow label="Note" value={note} multiline />}
           <PaymentStatusRow
             status={isExpired ? 'cancelled' : 'pending'}
+            valueColor={pos ? '$color' : undefined}
             value={isExpired ? 'Expired' : paymentObserved ? 'Issuing ecash…' : 'Awaiting payment'}
             checking={isChecking && !(pos && paymentObserved)}
             disabled={isExpired || offline}
