@@ -213,7 +213,7 @@ export default function Balance() {
             fontSize={balanceFontSize}
             fontWeight={500}
             letterSpacing={balanceLetterSpacing}
-            color="$accent1"
+            color="$color"
 
             decimalOpacity={1}
             showDecimals={!displayAsSats}

@@ -183,7 +183,7 @@ export function WelcomeStep({
             >
               <AppText variant="body1" tone="secondary" fontWeight="600" textAlign="center">
                 By continuing, you accept Bey Wallet’s{' '}
-                <AppText variant="body1" fontWeight="600" color="$accentText">
+                <AppText variant="body1" fontWeight="600" color="$color">
                   Terms &amp; Privacy Policy
                 </AppText>
               </AppText>
@@ -191,7 +191,7 @@ export function WelcomeStep({
             <AppButton
               haptic
               disabled={busy}
-              variant="accent"
+              variant="default"
               emphasis="primary"
               size="large"
               width="100%"

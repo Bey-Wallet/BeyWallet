@@ -1,12 +1,11 @@
 import { defaultConfig } from '@tamagui/config/v5';
 
-/** Blue accent for opt-in buttons and informational highlights. */
+/** Blue accent for the BUI button catalog. */
 export const appAccent = {
   background: '#4EA8FF',
   pressed: '#3F91E0',
   disabled: '#355F85',
   foreground: '#FFFFFF',
-  text: { light: '#1767AE', dark: '#4EA8FF' },
 } as const;
 
 /** Semantic colors shared by the native and Tamagui surfaces. */
@@ -231,9 +230,8 @@ export function createAppColorTheme(appearance: keyof typeof appColors) {
     // Legacy accentColor/onAccent remain primary aliases for existing wallet controls.
     primaryColor: c.accent,
     onPrimary: c.onAccent,
-    accentBackground: appAccent.background,
-    accentForeground: appAccent.foreground,
-    accentText: appAccent.text[appearance],
+    accentBackground: c.accent,
+    accentForeground: c.onAccent,
     accentColor: c.accent,
     onAccent: c.onAccent,
     offlineAmountLower: c.offlineAmountLower,

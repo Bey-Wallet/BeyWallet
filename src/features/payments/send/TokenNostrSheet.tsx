@@ -82,7 +82,7 @@ export const TokenNostrSheet = forwardRef<
         )}
         <AppButton
           haptic={!queued.current}
-          variant="accent"
+          variant="default"
           emphasis="primary"
           fullWidth
           loading={sending}

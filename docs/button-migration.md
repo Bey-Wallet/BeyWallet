@@ -17,9 +17,9 @@ use large buttons. Home shortcuts use BUI action controls, retaining Scan's 20-p
 3-point stroke. The Home mint selector keeps a compact 36-point height, 12-point corners and
 theme-inverse accent fill/foreground, with hit slop reaching 48 points and its offline error color.
 
-The explicit Accent style uses `#4EA8FF` with white text/icons in both themes.
-`AppButton variant="accent"` and `BUIButton variant="Accent"` remain supported. Hover/pressed
-fills use the darker blue `#3F91E0`.
+The BUI catalog's `BUIButton variant="Accent"` uses `#4EA8FF` with white text and icons.
+Hover/pressed fills use `#3F91E0`. Wallet `AppButton` calls using `variant="accent"` resolve to
+the default monochrome button colors.
 Disabled filled primary/accent/semantic buttons use neutral `gray3`; disabled secondary buttons
 use `gray2`. All disabled labels and icons use the muted foreground, including ghost/text actions
 and catalog buttons. Loading retains the enabled palette and spinner color.

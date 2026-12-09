@@ -48,7 +48,6 @@ export const posThemeOverrides = {
   green10: posColors.ink,
   green11: posColors.ink,
   accentColor: posColors.ink,
-  accentText: posColors.ink,
   accentBackground: posColors.ink,
   accentForeground: posColors.canvas,
   primaryColor: posColors.ink,

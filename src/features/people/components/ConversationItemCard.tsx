@@ -184,7 +184,7 @@ export function ConversationItemCard(props: ConversationItemCardProps) {
       {!!onPay && (
         <AppButton
           haptic
-          variant="accent"
+          variant="default"
           emphasis="primary"
           size="small"
           self="flex-end"

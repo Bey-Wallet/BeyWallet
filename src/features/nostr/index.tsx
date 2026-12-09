@@ -339,7 +339,7 @@ export function NostrUsernameScreen({ settingsMode = false }: { settingsMode?: b
     if (checkState === 'checking') return { text: 'Checking availability…', color: '$gray10' };
     if (checkState === 'available') {
       if (isEditing && input.toLowerCase() === oldUsername.toLowerCase()) {
-        return { text: 'This is your current username', color: '$accentText' };
+        return { text: 'This is your current username', color: '$blue10' };
       }
       return { text: `✓ ${input}@${DOMAIN} is available!`, color: '$green10' };
     }

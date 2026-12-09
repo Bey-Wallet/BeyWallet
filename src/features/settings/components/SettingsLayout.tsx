@@ -87,7 +87,7 @@ export function SettingsRow({
   destructive?: boolean;
   selectionRole?: 'radio' | 'checkbox';
 }) {
-  const color = destructive ? '$red10' : external ? '$accentText' : '$color';
+  const color = destructive ? '$red10' : external ? '$blue10' : '$color';
   return (
     <AppPressable
       onPress={
@@ -146,7 +146,7 @@ export function SettingsRow({
         </Text>
       )}
       {selected !== undefined ? (
-        selected && <Check size={appIconSizes.list} color="$accentText" />
+        selected && <Check size={appIconSizes.list} color="$blue10" />
       ) : external ? (
         <ExternalLink size={appIconSizes.navigationCue} color="$gray10" />
       ) : onPress ? (
