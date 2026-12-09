@@ -17,7 +17,7 @@ receipt headers; already-inset receipt content does not receive a second horizon
 Settled receipts fit their content and scroll when needed. Live QR/action layouts keep the full
 screen and existing status checks and actions. They stay full screen if settlement occurs while open;
 reopening a settled receipt uses the compact sheet. Paid-but-unissued top-ups and unknown states
-remain full screen. Transfer presentation follows its overall result. Close and Android Back remain
+remain full screen. Swap presentation follows its overall result. Close and Android Back remain
 blocked during claim, reclaim, or invoice redemption; active screens have no sheet swipe/backdrop.
 Authentication
 and payment submission rules are unchanged. Receipts are masked when locked or when wallet identity
@@ -25,7 +25,7 @@ changes; an idle receipt closes so the existing unlock screen remains accessible
 
 All receipt tables use the soft outlined variant with the shared compact rows and full-width
 dividers. Main rows show status, date, mint, confirmed fee when known, description/notes, and the
-recipient when retained. On-chain receipts keep addresses and transaction/explorer links. Transfer
+recipient when retained. On-chain receipts keep addresses and transaction/explorer links. Swap
 receipts name both mints and show the overall outcome. Ecash retains live QR/share/claim/reclaim
 controls; settled ecash offers an explicit Copy original token action, without restoring its QR.
 
@@ -50,7 +50,7 @@ Bey uses an inline Show details disclosure and its existing components.
 
 ## Manual checks on Android and iOS preview builds
 
-1. Open completed Lightning, ecash, on-chain, and Transfer entries from History. Confirm the list
+1. Open completed Lightning, ecash, on-chain, and Swap entries from History. Confirm the list
    remains behind the sheet, the close control is on the left, and Back/backdrop/swipe returns to it.
 2. Expand Show details. Check long invoices/hashes wrap, copy returns the full original value, every
    visible row has one separator, and no raw proof inputs, private keys, or spendable token appear.

@@ -661,6 +661,7 @@ export function RequestEcashStage({
           {!!merchant?.note && <ListTableRow label="Note" value={merchant.note} multiline />}
           {creqString && (
             <PaymentStatusRow
+              valueColor={merchant ? '$color' : undefined}
               status={
                 requestState === 'cancelled' || requestState === 'expired' ? 'cancelled' : 'pending'
               }

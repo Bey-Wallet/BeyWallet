@@ -61,12 +61,14 @@ it.each(['light', 'dark'] as const)(
         <TamaguiProvider config={config} defaultTheme={theme === 'light' ? 'dark' : 'light'}>
           <Theme name={theme}>
             <AppButton testID="branded">Branded</AppButton>
-            <AppButton testID="accent" variant="accent">
-              Accent
-            </AppButton>
-            <AppButton testID="accent-disabled" variant="accent" disabled>
-              Accent disabled
-            </AppButton>
+            <Theme name={theme === 'light' ? 'light_bui' : 'dark_bui'}>
+              <AppButton testID="accent" variant="accent">
+                Accent
+              </AppButton>
+              <AppButton testID="accent-disabled" variant="accent" disabled>
+                Accent disabled
+              </AppButton>
+            </Theme>
             <AppButton testID="neutral" variant="default" emphasis="secondary">
               Neutral
             </AppButton>

@@ -15,7 +15,6 @@ const blend = (background: string, foreground: string, amount: number) =>
 function createButtonTheme(dark: boolean) {
   const c = getBUITheme(dark ? 'dark' : 'light');
   const primary = c.buttons.Primary;
-  const accent = c.buttons.Accent;
   const secondary = c.secondaryButton;
   const semantic = (background: string, color: string) => [
     background,
@@ -53,11 +52,11 @@ function createButtonTheme(dark: boolean) {
     ),
     ...palette(
       'Accent',
-      [accent[0], accent[2], accent[2]],
-      accent[3],
+      [primary[0], primary[2], primary[2]],
+      primary[3],
       [secondary[0], secondary[2], secondary[2]],
-      accent[0],
-      accent[0],
+      secondary[3],
+      primary[0],
     ),
     ...palette(
       'Critical',
@@ -76,7 +75,7 @@ function createButtonTheme(dark: boolean) {
       warningColor,
     ),
     buttonDisabled: primary[1],
-    buttonAccentDisabled: accent[1],
+    buttonAccentDisabled: primary[1],
     buttonAccentDisabledText: c.disabledForeground,
     buttonDisabledText: c.disabledForeground,
     buttonSecondaryDisabled: secondary[1],

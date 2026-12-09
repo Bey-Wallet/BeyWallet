@@ -10,22 +10,25 @@ import React, {
 import { type Href, useRouter } from 'expo-router';
 import { YStack, XStack, Text, View } from 'tamagui';
 import {
-  EcashActionIcon as Banknote,
-  BitcoinActionIcon as Bitcoin,
-  LightningActionIcon as Zap,
-  AddressActionIcon as AtSign,
-  StoreActionIcon as Store,
-  type FilledActionIconProps,
-} from '~/shared/icons/FilledActionIcons';
-import { Nfc } from '~/shared/icons';
+  AtSign,
+  Banknote,
+  Bitcoin,
+  Nfc,
+  QrCode,
+  ReceiptText,
+  Store,
+  Zap,
+  type AppIconProps,
+} from '~/shared/icons';
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import AppBottomSheet, { type AppBottomSheetRef } from '~/shared/ui/AppBottomSheet';
 
 import { AppPressable } from '~/shared/ui/AppPressable';
 import { UniversalInputCard, type UniversalInputCardRef } from '~/shared/ui/UniversalInputCard';
 import {
-  appActionIconColors,
   appDimensions,
+  appIconSizes,
+  appRadii,
   appSpacing,
   appTypography,
 } from '~/shared/theme/appearance';
@@ -51,8 +54,7 @@ export interface ActionSelectorSheetRef {
 }
 
 interface OptionConfig {
-  icon: React.ComponentType<FilledActionIconProps>;
-  iconColor: keyof typeof appActionIconColors;
+  icon: React.ComponentType<AppIconProps>;
   label: string;
   description: string;
   path?: Href;
@@ -216,28 +218,24 @@ const ActionSelectorSheet = forwardRef<ActionSelectorSheetRef>(
             {
               label: 'Top up via Lightning',
               icon: Zap,
-              iconColor: 'lightning',
               description: 'Create a Lightning invoice',
               path: '/(modals)/mint',
             },
             {
               label: 'Top up on-chain',
               icon: Bitcoin,
-              iconColor: 'bitcoin',
               description: 'Create a Bitcoin deposit address',
               path: '/(modals)/mint?mode=onchain',
             },
             {
               label: 'Pay with Lightning',
               icon: Zap,
-              iconColor: 'lightningPay',
               description: 'Pay an invoice or Lightning address',
               path: '/(modals)/melt',
             },
             {
               label: 'Pay on-chain',
               icon: Bitcoin,
-              iconColor: 'onchainPay',
               description: 'Send to a Bitcoin address',
               path: '/(modals)/melt?mode=onchain',
             },
@@ -247,7 +245,6 @@ const ActionSelectorSheet = forwardRef<ActionSelectorSheetRef>(
               {
                 label: type === 'send' ? 'Share ecash' : 'Request ecash',
                 icon: Banknote,
-                iconColor: 'ecash',
                 description:
                   type === 'send' ? 'Create a token to share' : 'Create a request to share',
                 path:
@@ -259,14 +256,12 @@ const ActionSelectorSheet = forwardRef<ActionSelectorSheetRef>(
                 ? {
                     label: 'Tap to pay',
                     icon: Nfc,
-                    iconColor: 'nfc',
                     description: 'Pay with NFC',
                     action: nfcFlow.openReader,
                   }
                 : {
                     label: 'Bitcoin',
                     icon: Bitcoin,
-                    iconColor: 'bitcoin',
                     description: 'Lightning or on-chain',
                     stage: 'bitcoin',
                   },
@@ -275,14 +270,12 @@ const ActionSelectorSheet = forwardRef<ActionSelectorSheetRef>(
                     {
                       label: 'Point of sale',
                       icon: Store,
-                      iconColor: 'pos' as const,
                       description: 'Accept ecash or Lightning',
                       path: '/(modals)/point-of-sale' as Href,
                     },
                     {
                       label: 'My addresses',
-                      icon: AtSign,
-                      iconColor: 'addresses' as const,
+                      icon: QrCode,
                       description: 'Share your ecash or Lightning address',
                       path: '/(modals)/nostr-profile' as Href,
                     },
@@ -292,8 +285,7 @@ const ActionSelectorSheet = forwardRef<ActionSelectorSheetRef>(
           : [
               {
                 label: type === 'send' ? 'Lightning' : 'Create invoice',
-                icon: Zap,
-                iconColor: type === 'send' ? 'lightningPay' : 'invoice',
+                icon: type === 'send' ? Zap : ReceiptText,
                 description:
                   type === 'send' ? 'Pay an invoice or Lightning address' : 'Create an invoice',
                 path: type === 'send' ? '/(modals)/melt' : '/(modals)/mint',
@@ -302,8 +294,7 @@ const ActionSelectorSheet = forwardRef<ActionSelectorSheetRef>(
                 ? [
                     {
                       label: 'Lightning address',
-                      icon: Zap,
-                      iconColor: 'lightningAddress' as const,
+                      icon: AtSign,
                       description: 'Receive with your permanent address',
                       path: '/(modals)/nostr-profile?tab=lightning' as Href,
                     },
@@ -312,7 +303,6 @@ const ActionSelectorSheet = forwardRef<ActionSelectorSheetRef>(
               {
                 label: 'On-chain',
                 icon: Bitcoin,
-                iconColor: type === 'send' ? 'onchainPay' : 'bitcoin',
                 description:
                   type === 'send' ? 'Send to a Bitcoin address' : 'Create a deposit address',
                 path:
@@ -371,18 +361,15 @@ const ActionSelectorSheet = forwardRef<ActionSelectorSheetRef>(
                   <View
                     width={44}
                     height={44}
-                    rounded={100}
-                    bg={appActionIconColors[option.iconColor].background}
+                    rounded={appRadii.pill}
+                    bg="$gray3"
                     items="center"
                     justify="center"
                     aria-hidden
                     accessibilityElementsHidden
                     importantForAccessibility="no-hide-descendants"
                   >
-                    <option.icon
-                      size={22}
-                      color={appActionIconColors[option.iconColor].foreground}
-                    />
+                    <option.icon size={appIconSizes.header} color="$color" />
                   </View>
                   <Text
                     fontFamily="$body"
@@ -424,15 +411,15 @@ const ActionSelectorSheet = forwardRef<ActionSelectorSheetRef>(
               <View
                 width={44}
                 height={44}
-                rounded={100}
-                bg={appActionIconColors[option.iconColor].background}
+                rounded={appRadii.pill}
+                bg="$gray3"
                 items="center"
                 justify="center"
                 aria-hidden
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
               >
-                <option.icon size={22} color={appActionIconColors[option.iconColor].foreground} />
+                <option.icon size={appIconSizes.header} color="$color" />
               </View>
               <YStack flex={1} minWidth={0}>
                 <Text fontFamily="$body" {...appTypography.label1} color="$color">

@@ -24,7 +24,7 @@ let mockEntry: any;
 let mockEntryFailed = false;
 let mockMintQuote: any = null;
 let mockSnapshotPending = false;
-let mockTransferRecord: any = null;
+let mockSwapRecord: any = null;
 const mockExpireUpdate = jest.fn();
 const mockSetQuery = jest.fn((_key: unknown, update: (entry: any) => any) => {
   mockEntry = update(mockEntry);
@@ -76,8 +76,8 @@ jest.mock('@tanstack/react-query', () => ({
         ? mockEntry
         : queryKey[0] === 'receiptSnapshot'
           ? {}
-          : queryKey[0] === 'mintTransfer'
-            ? mockTransferRecord
+          : queryKey[0] === 'mintSwap'
+            ? mockSwapRecord
             : queryKey[0] === 'mintQuote'
               ? mockMintQuote
               : null,
@@ -171,7 +171,7 @@ beforeEach(() => {
   AppState.currentState = 'active';
   mockMintQuote = null;
   mockSnapshotPending = false;
-  mockTransferRecord = null;
+  mockSwapRecord = null;
   jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate'] });
   jest.clearAllMocks();
   mockEntry = {
@@ -227,7 +227,7 @@ it.each([
   ['completed', 'failed', 'success', 'Confirmed'],
   ['failed', 'PAID', 'error', 'Failed'],
 ])(
-  'uses the authoritative transfer %s outcome over a stale %s history snapshot',
+  'uses the authoritative swap %s outcome over a stale %s history snapshot',
   async (state, stale, status, label) => {
     mockEntry = {
       ...mockEntry,
@@ -236,7 +236,7 @@ it.each([
       quoteId: 'source-quote',
       metadata: { transferId: 'transfer', targetMintUrl: 'https://target.test' },
     };
-    mockTransferRecord = { id: 'transfer', state, feePaid: 0, stage: 'issuance' };
+    mockSwapRecord = { id: 'transfer', state, feePaid: 0, stage: 'issuance' };
     await render();
     expect(tree.root.findByType('StatusRow' as any).props).toMatchObject({ status, value: label });
     expect(tree.root.findByType('ReceiptSheet' as any).props.active).toBe(false);

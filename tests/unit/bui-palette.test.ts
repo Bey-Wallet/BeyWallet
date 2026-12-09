@@ -112,30 +112,26 @@ it.each(['light', 'dark'] as const)(
   },
 );
 
-it.each(['light', 'dark'] as const)(
-  'keeps the blue button accent consistent across wallet and BUI in %s',
-  (appearance) => {
-    const c = getBUITheme(appearance);
-    const wallet = createAppColorTheme(appearance);
-    const bui = createBUITamaguiTheme(appearance);
-    const buttons: Record<string, string> = buttonThemes[appearance];
-    expect(c.buttons.Accent).toEqual(['#4EA8FF', c.raised, '#3F91E0', '#FFFFFF']);
-    for (const theme of [wallet, bui]) {
-      expect(theme.primaryColor).toBe(c.primary);
-      expect(theme.accentBackground).toBe(c.buttons.Accent[0]);
-      expect(theme.accentForeground).toBe('#FFFFFF');
-    }
-    expect(buttons.buttonDefaultPrimary).toBe(c.primary);
-    expect(buttons.buttonDefaultPrimary).not.toBe(buttons.buttonAccentPrimary);
-    expect(buttons.buttonAccentPrimary).toBe(bui.buttonAccentPrimary);
-    expect(buttons.buttonAccentPrimaryText).toBe('#FFFFFF');
-    expect(buttons.buttonAccentDisabled).toBe(bui.buttonAccentDisabled);
-    expect(buttons.buttonDisabled).toBe(bui.gray3);
-    expect(buttons.buttonAccentDisabledText).toBe(c.disabledForeground);
-    expect(buttons.buttonDisabledText).toBe(c.disabledForeground);
-    expect(buttons.buttonSecondaryDisabledText).toBe(c.disabledForeground);
-  },
-);
+it.each(['light', 'dark'] as const)('limits the blue button accent to BUI in %s', (appearance) => {
+  const c = getBUITheme(appearance);
+  const wallet = createAppColorTheme(appearance);
+  const bui = createBUITamaguiTheme(appearance);
+  const buttons: Record<string, string> = buttonThemes[appearance];
+  expect(c.buttons.Accent).toEqual(['#4EA8FF', c.raised, '#3F91E0', '#FFFFFF']);
+  expect(wallet.accentBackground).toBe(c.primary);
+  expect(wallet.accentForeground).toBe(c.primaryForeground);
+  expect(bui.accentBackground).toBe('#4EA8FF');
+  expect(bui.buttonAccentPrimary).toBe('#4EA8FF');
+  expect(bui.buttonAccentPrimaryText).toBe('#FFFFFF');
+  expect(buttons.buttonDefaultPrimary).toBe(c.primary);
+  expect(buttons.buttonAccentPrimary).toBe(c.primary);
+  expect(buttons.buttonAccentPrimaryText).toBe(c.primaryForeground);
+  expect(buttons.buttonAccentDisabled).toBe(bui.buttonAccentDisabled);
+  expect(buttons.buttonDisabled).toBe(bui.gray3);
+  expect(buttons.buttonAccentDisabledText).toBe(c.disabledForeground);
+  expect(buttons.buttonDisabledText).toBe(c.disabledForeground);
+  expect(buttons.buttonSecondaryDisabledText).toBe(c.disabledForeground);
+});
 
 it.each(['light', 'dark'] as const)(
   'keeps wallet, BUI and secondary buttons on the same gray roles in %s',

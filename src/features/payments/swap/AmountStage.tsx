@@ -232,7 +232,7 @@ export function AmountStage({
               </Text>
             ) : (
               <Text color="$gray10" fontSize="$3" fontWeight="500">
-                How much to transfer?
+                How much to swap?
               </Text>
             )}
 
@@ -274,7 +274,7 @@ export function AmountStage({
         value={localInputValue}
         onValueChange={onKeypadChange}
         onConfirm={onContinue}
-        confirmLabel="Review Transfer"
+        confirmLabel="Review Swap"
         maxAmount={sourceBalance}
         confirmDisabled={
           !sourceMintUrl ||

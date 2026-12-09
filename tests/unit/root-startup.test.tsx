@@ -98,6 +98,14 @@ it('opens Home after local privacy settings, before network initialization compl
   expect(JSON.stringify(tree.toJSON())).not.toContain('Opening wallet');
   expect(tree.root.findAllByProps({ testID: 'bey-startup-splash' }).length).toBeGreaterThan(0);
   expect(SplashScreen.hideAsync).not.toHaveBeenCalled();
+  const logo = tree.root
+    .findAllByProps({ accessibilityLabel: 'Bey Wallet is opening' })
+    .find((node) => typeof node.props.onLoad === 'function');
+  expect(logo).toBeDefined();
+  await act(async () => logo!.props.onLoad());
+  expect(SplashScreen.hideAsync).toHaveBeenCalled();
+  expect(tree.root.findAllByProps({ testID: 'bey-startup-splash' }).length).toBeGreaterThan(0);
+  expect(JSON.stringify(tree.toJSON())).not.toContain('Home');
   await act(async () => {
     mockManager = {};
     useSettingsStore.setState({ initialized: true });

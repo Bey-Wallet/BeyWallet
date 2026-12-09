@@ -1382,7 +1382,7 @@ describe('People conversations and invitations', () => {
     const pay = tree!.root
       .findAllByType('AppButton' as any)
       .find((node) => node.props.accessibilityLabel === 'Pay Ecash request')!;
-    expect(pay.props).toMatchObject({ variant: 'accent', emphasis: 'primary', disabled: false });
+    expect(pay.props).toMatchObject({ variant: 'default', emphasis: 'primary', disabled: false });
     expect(mockPush).not.toHaveBeenCalled();
     await act(async () => pay.props.onPress());
     expect(mockPush).toHaveBeenCalledWith({

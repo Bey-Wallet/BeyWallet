@@ -25,8 +25,8 @@ export const feedbackCatalog = {
     category: 'payments',
   },
   transfer: {
-    title: 'Transfer completed',
-    body: 'Open Bey to view transfer details.',
+    title: 'Swap completed',
+    body: 'Open Bey to view swap details.',
     severity: 'success',
     category: 'payments',
   },

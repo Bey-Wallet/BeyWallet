@@ -14,7 +14,7 @@ import {
 import { PendingOnchainLayout } from '~/features/history/components/PendingOnchainLayout';
 import { OnchainTransactionRows } from './components/OnchainTransactionRows';
 import { TransactionNoteRows } from './components/TransactionNoteRows';
-import { TransferHistoryReceipt } from './components/TransferHistoryReceipt';
+import { SwapHistoryReceipt } from './components/SwapHistoryReceipt';
 import { ReceiptImageShare, type ReceiptImageShareAction } from './components/ReceiptImageShare';
 import { PaymentActionsMenu, type PaymentMenuAction } from '~/shared/ui/PaymentActionsMenu';
 import { buildShareableReceipt } from './shareableReceipt';
@@ -60,7 +60,7 @@ import { Spinner } from '~/shared/ui/Spinner';
 import { useAppToast } from '~/shared/hooks/useAppToast';
 import { TransactionReceiptSheet } from './components/TransactionReceiptSheet';
 import { ReceiptExtraDetails } from './components/ReceiptExtraDetails';
-import { TransferTechnicalDetails } from '~/features/payments/swap/TransferTechnicalDetails';
+import { SwapTechnicalDetails } from '~/features/payments/swap/SwapTechnicalDetails';
 import {
   buildReceiptDetails,
   needsFullScreenReceipt,
@@ -353,12 +353,12 @@ function TransactionDetailsContent() {
   }, [entry?.metadata]);
 
   const expiresAt = metadata?.expiresAt ? Number(metadata.expiresAt) : undefined;
-  const { data: transferRecord, isPending: transferLoading } = useQuery({
-    queryKey: ['mintTransfer', metadata?.transferId],
+  const { data: swapRecord, isPending: swapLoading } = useQuery({
+    queryKey: ['mintSwap', metadata?.transferId],
     enabled: !!metadata?.transferId,
     queryFn: async () => {
-      const { getMintTransferService } = await import('~/services/wallet/mintTransferService');
-      return getMintTransferService().refresh(metadata.transferId);
+      const { getMintSwapService } = await import('~/services/wallet/mintSwapService');
+      return getMintSwapService().refresh(metadata.transferId);
     },
   });
 
@@ -715,8 +715,8 @@ function TransactionDetailsContent() {
 
   const transactionTechnicalDetails =
     entry &&
-    (transferRecord ? (
-      <TransferTechnicalDetails record={transferRecord} />
+    (swapRecord ? (
+      <SwapTechnicalDetails record={swapRecord} />
     ) : (
       <ReceiptExtraDetails
         fields={
@@ -782,7 +782,7 @@ function TransactionDetailsContent() {
 
   const publicReceipt = entry
     ? buildShareableReceipt(entry, {
-        transferState: transferRecord?.state,
+        swapState: swapRecord?.state,
         reclaimed: reclaimOutcome === 'reclaimed',
         bitcoinSymbol: useSettingsStore.getState().showBitcoinSymbol,
         invoice: savedInvoice || undefined,
@@ -841,10 +841,10 @@ function TransactionDetailsContent() {
     <TransactionReceiptSheet
       title={title || 'Transaction details'}
       headerActions={headerOptions.headerRight()}
-      active={!!entry && needsFullScreenReceipt(entry, transferRecord?.state)}
+      active={!!entry && needsFullScreenReceipt(entry, swapRecord?.state)}
       ready={
         entry
-          ? !receiptSnapshotLoading && !(metadata.transferId && transferLoading)
+          ? !receiptSnapshotLoading && !(metadata.transferId && swapLoading)
           : entryLoading === false || !id
       }
       expanded={expanded}
@@ -896,22 +896,22 @@ function TransactionDetailsContent() {
     );
   }
 
-  if (metadata.transferId && transferLoading) {
+  if (metadata.transferId && swapLoading) {
     return renderSheet(
       <YStack gap="$3" py="$3">
-        <PaymentFlowHeader title="Transfer" />
+        <PaymentFlowHeader title="Swap" />
         <Spinner size="large" />
         <Text color="$gray10" textAlign="center">
-          Loading Transfer details…
+          Loading Swap details…
         </Text>
       </YStack>,
     );
   }
 
-  if (metadata.transferId && !['completed', 'failed'].includes(transferRecord?.state || '')) {
+  if (metadata.transferId && !['completed', 'failed'].includes(swapRecord?.state || '')) {
     return renderSheet(
       <>
-        <TransferHistoryReceipt
+        <SwapHistoryReceipt
           pendingHeaderRight={headerOptions.headerRight}
           id={metadata.transferId}
           amount={entry.amount}
@@ -928,7 +928,7 @@ function TransactionDetailsContent() {
   }
 
   const isOutgoing = entry.type === 'send' || entry.type === 'melt';
-  const receiptStatus = paymentReceiptStatus(transferRecord?.state ?? historyReceiptState(entry));
+  const receiptStatus = paymentReceiptStatus(swapRecord?.state ?? historyReceiptState(entry));
   const paymentLayout = historyPaymentLayout(entry);
   const receiptData = buildReceiptDetails(entry, {
     ...receiptSnapshot,
@@ -1053,27 +1053,27 @@ function TransactionDetailsContent() {
     );
   }
 
-  const detail = transferRecord
-    ? buildReceiptDetails({ ...entry, state: transferRecord.state }, receiptSnapshot)
+  const detail = swapRecord
+    ? buildReceiptDetails({ ...entry, state: swapRecord.state }, receiptSnapshot)
     : receiptData;
   const mint = useWalletStore
     .getState()
     .mints?.find((item) => item.mintUrl.replace(/\/$/, '') === entry.mintUrl.replace(/\/$/, ''));
-  const fee = transferRecord ? transferRecord.feePaid : onchain ? metadata.actualFee : metadata.fee;
+  const fee = swapRecord ? swapRecord.feePaid : onchain ? metadata.actualFee : metadata.fee;
   const lightningReceipt = detail.method === 'Lightning';
   const paidLightning = lightningReceipt && entry.type === 'melt' && detail.status === 'Confirmed';
   return renderSheet(
     <YStack gap="$4" pb="$3">
       <PaymentFlowHeader
-        title={detail.method === 'Transfer' ? 'Transfer' : title || 'Transaction'}
+        title={detail.method === 'Swap' ? 'Swap' : title || 'Transaction'}
         headerRight={receiptStatus === 'pending' ? pendingHeaderRight : headerOptions.headerRight}
         headerRightWidth={receiptStatus === 'pending' ? pendingHeaderWidth : 48}
       />
       <YStack items="center" gap="$3" py="$4">
         <PaymentStatusIcon
           status={
-            transferRecord
-              ? transferRecord.state === 'completed'
+            swapRecord
+              ? swapRecord.state === 'completed'
                 ? 'success'
                 : 'error'
               : reclaimOutcome === 'reclaimed'

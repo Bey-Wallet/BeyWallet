@@ -33,7 +33,7 @@ isolated from production wallet screens.
 - Separators: full width, 2 points, existing page-background treatment.
 - Page edges 16; within-item spacing 8; related elements 12; groups 24; major sections 32.
   Read these values from `~/shared/theme`, rather than copying literals into screens.
-- Use the existing meaningful icon family. Lists use aligned 20–22-point glyphs; headers use 22. Transfer uses ArrowRightLeft.
+- Use the existing meaningful icon family. Lists use aligned 20–22-point glyphs; headers use 22. Swap uses ArrowRightLeft.
 
 ## Actions and navigation
 
@@ -59,7 +59,7 @@ isolated from production wallet screens.
 
 - **BUI:** development-client-only previews retain their own geometry, typography
   and colors. They do not migrate production screens or invoke wallet operations.
-- **Home:** a centered balance, compact actions with icons above labels directly on the canvas, and a single inset mint
+- **Home:** a centered balance, compact rounded action tiles with icons above labels, and a single inset mint
   panel. Action tap targets are at least 48 points. Preserve this grouping and the wallet interactions.
 - **POS:** preserve the lime/black light_pos palette, sale-action pills and white QR surfaces.
   Apply structural rules within that theme instead of replacing it with neutral fills.

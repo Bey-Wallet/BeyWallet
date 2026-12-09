@@ -352,8 +352,8 @@ function MintDetailsContent() {
           onRestore={handleRestoreProofs}
           restoring={isRestoring && restoringMintUrl === mintUrl}
           restoreDisabled={isRestoring && restoringMintUrl !== mintUrl}
-          transferDisabled={!isTrusted || isRestoring || isRemoving}
-          onTransfer={() =>
+          swapDisabled={!isTrusted || isRestoring || isRemoving}
+          onSwap={() =>
             router.push({
               pathname: '/(modals)/swap',
               params: { sourceMintUrl: walletMint.mintUrl },
@@ -415,8 +415,8 @@ function MintDetailsContent() {
                             ? `₿${balance.toLocaleString()}`
                             : `${balance.toLocaleString()} sat`}
                         </Text>{' '}
-                        in this mint. Removing it deletes its local funds without transferring them,
-                        and recovery is not guaranteed. Transfer or withdraw first to keep them.
+                        in this mint. Removing it deletes its local funds without moving them, and
+                        recovery is not guaranteed. Swap or withdraw first to keep them.
                       </Text>
                     </YStack>
                   </XStack>

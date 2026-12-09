@@ -1,7 +1,7 @@
 import type { BUIAppearance } from '~/state/buiStore';
 import { defaultConfig } from '@tamagui/config/v5';
 import { buiBaseColors, buiButtonPalettes } from './palettes';
-import { appAccent, appColors } from '~/shared/theme/appearance';
+import { appColors } from '~/shared/theme/appearance';
 
 const lightGray = defaultConfig.themes.light;
 
@@ -117,7 +117,6 @@ export function createBUITamaguiTheme(appearance: BUIAppearance) {
     onPrimary: c.primaryForeground,
     accentBackground: c.accent,
     accentForeground: c.accentForeground,
-    accentText: appAccent.text[appearance],
     // Compatibility aliases preserve the existing monochrome controls.
     accentColor: c.primary,
     onAccent: c.primaryForeground,

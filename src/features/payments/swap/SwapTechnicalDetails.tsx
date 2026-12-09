@@ -1,18 +1,18 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import type { MintTransferRecord } from '~/services/wallet/mintTransferService';
+import type { MintSwapRecord } from '~/services/wallet/mintSwapService';
 import { readLightningReceiptSnapshot } from '~/services/wallet/lightningReceiptContext';
 import { useSettingsStore } from '~/state/settingsStore';
-import { buildTransferReceiptDetails } from '~/features/history/receiptDetails';
+import { buildSwapReceiptDetails } from '~/features/history/receiptDetails';
 import { ReceiptExtraDetails } from '~/features/history/components/ReceiptExtraDetails';
 
 /** Read the two original local quotes; never create, submit or retry either leg. */
-export function TransferTechnicalDetails({ record }: { record: MintTransferRecord }) {
+export function SwapTechnicalDetails({ record }: { record: MintSwapRecord }) {
   const wallet = useSettingsStore((state) => state.npub);
   const { data } = useQuery({
     queryKey: [
       'history',
-      'transferTechnicalDetails',
+      'swapTechnicalDetails',
       wallet,
       record.id,
       record.state,
@@ -32,5 +32,5 @@ export function TransferTechnicalDetails({ record }: { record: MintTransferRecor
       return { source, destination };
     },
   });
-  return <ReceiptExtraDetails fields={buildTransferReceiptDetails(record, data).extra} />;
+  return <ReceiptExtraDetails fields={buildSwapReceiptDetails(record, data).extra} />;
 }

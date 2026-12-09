@@ -92,7 +92,7 @@ export function BUIButtonsScreen() {
       </ReferenceSpec>
       <ReferenceSpec
         name="Button variants"
-        measurement="Primary is black in light mode and white in dark mode, with inverse text. Accent is Obsidian purple with white text. Secondary is filled neutral grey. Tertiary is transparent with primary text and a subtle pressed fill. Green, Orange and Red keep their semantic colors. Loading blocks taps. Highlighted shows the pressed color."
+        measurement="Primary is black in light mode and white in dark mode, with inverse text. Accent is blue with white text. Secondary is filled neutral grey. Tertiary is transparent with primary text and a subtle pressed fill. Green, Orange and Red keep their semantic colors. Loading blocks taps. Highlighted shows the pressed color."
       >
         <YStack px={16} gap={16}>
           {referenceVariants.map((variant) => (
@@ -129,7 +129,7 @@ export function BUIButtonsScreen() {
           {[
             { title: 'Receive', Icon: ArrowDown },
             { title: 'Send', Icon: ArrowUp },
-            { title: 'Transfer', Icon: ArrowRightLeft },
+            { title: 'Swap', Icon: ArrowRightLeft },
             { title: 'Scan', Icon: ScanLine },
           ].map(({ title, Icon }) => (
             <BUIActionButton key={title} appearance={appearance} title={title} onPress={press}>

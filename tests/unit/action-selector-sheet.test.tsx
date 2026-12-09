@@ -2,7 +2,6 @@ import React from 'react';
 import { AppState, Modal, Platform } from 'react-native';
 import { BottomSheetScrollView, BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { appActionIconColors } from '~/shared/theme/appearance';
 import ActionSelectorSheet, {
   type ActionSelectorSheetRef,
   type ActionSheetType,
@@ -62,6 +61,8 @@ jest.mock('~/shared/icons', () => ({
   Nfc: 'Nfc',
   ArrowLeft: 'ArrowLeft',
   AtSign: 'AtSign',
+  QrCode: 'QrCode',
+  ReceiptText: 'ReceiptText',
   Store: 'Store',
 }));
 jest.mock('@gorhom/bottom-sheet', () => ({
@@ -279,6 +280,11 @@ it('preserves Receive Bitcoin navigation inside the Android bottom sheet', async
   await open('receive');
   await press('Bitcoin');
   expect(labels()).toEqual(['Create invoice', 'Lightning address', 'On-chain']);
+  expect(options().map((option) => option.findByProps({ size: 22 }).type)).toEqual([
+    'ReceiptText',
+    'AtSign',
+    'Bitcoin',
+  ]);
   await press('Back');
   expect(labels()).toEqual(['Request ecash', 'Bitcoin', 'Point of sale', 'My addresses']);
   await press('Bitcoin');
@@ -379,7 +385,7 @@ it.each([
 });
 
 it.each(['send', 'receive'] as const)(
-  'uses separate action cards with semantic icon styling for %s',
+  'uses monochrome action icons on separate cards for %s',
   async (type) => {
     await open(type);
     expect(tree.root.findByType('Sheet' as any).props.snapPoints).toBeUndefined();
@@ -393,6 +399,9 @@ it.each(['send', 'receive'] as const)(
     expect(group.props.gap).toBe(12);
     expect(group.props.separator).toBeUndefined();
     expect(group.children).toEqual(options());
+    expect(options().map((option) => option.findByProps({ size: 22 }).type)).toEqual(
+      type === 'send' ? ['Banknote', 'Nfc'] : ['Banknote', 'Bitcoin', 'Store', 'QrCode'],
+    );
     for (const option of options()) {
       expect(option.props).toMatchObject({
         minHeight: 48,
@@ -404,17 +413,13 @@ it.each(['send', 'receive'] as const)(
       });
       expect(option.findAllByProps({ size: 22 })).toHaveLength(1);
       const icon = option.findByProps({ size: 22 });
-      expect(Object.values(appActionIconColors).map((colors) => colors.foreground)).toContain(
-        icon.props.color,
-      );
+      expect(icon.props.color).toBe('$color');
       expect(icon.parent!.props).toMatchObject({
         width: 44,
         height: 44,
-        rounded: 100,
+        rounded: 1000,
+        bg: '$gray3',
       });
-      expect(Object.values(appActionIconColors).map((colors) => colors.background)).toContain(
-        icon.parent!.props.bg,
-      );
       expect(option.findAllByType('ChevronRight' as any)).toHaveLength(0);
       const [label, description] = option.findAllByType('Text' as any);
       expect(label.props).toMatchObject({ fontSize: 14, fontWeight: '500' });

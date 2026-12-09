@@ -156,7 +156,7 @@ export function BUICardsScreen() {
                     Receive
                   </BUIButton>
                   <BUIButton appearance={appearance} variant="Secondary" onPress={press}>
-                    Transfer
+                    Swap
                   </BUIButton>
                 </XStack>
               </YStack>
@@ -423,8 +423,8 @@ export function BUICardsScreen() {
             )}
           </BUISection>
           <BUIWarningCard>
-            Illustrations are Phosphor placeholders. TikTok Sans, native text layout and press feedback
-            differ from the source and need Android visual review.
+            Illustrations are Phosphor placeholders. TikTok Sans, native text layout and press
+            feedback differ from the source and need Android visual review.
           </BUIWarningCard>
         </>
       )}

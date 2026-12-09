@@ -3,7 +3,7 @@ import { Buffer } from 'buffer';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { historyMetadata, historyStatusLabel, isOnchainHistory } from './transactionPresentation';
-import type { MintTransferRecord } from '~/storage/sqlite/repositories/MintTransferRepository';
+import type { MintSwapRecord } from '~/storage/sqlite/repositories/MintSwapRepository';
 import {
   normalizeBitcoinAddress,
   onchainNetwork,
@@ -13,13 +13,7 @@ import {
 
 export interface ReceiptField {
   section?:
-    | 'Transaction'
-    | 'Quote'
-    | 'Payment'
-    | 'Request'
-    | 'Transfer'
-    | 'Source quote'
-    | 'Destination quote';
+    'Transaction' | 'Quote' | 'Payment' | 'Request' | 'Swap' | 'Source quote' | 'Destination quote';
   label: string;
   value: string;
   copyValue?: string;
@@ -55,9 +49,9 @@ export interface ReceiptSnapshot {
   amountPaid?: number;
   amountIssued?: number;
   outpoint?: string;
-  transfer?: MintTransferRecord;
-  transferSource?: ReceiptSnapshot;
-  transferDestination?: ReceiptSnapshot;
+  swap?: MintSwapRecord;
+  swapSource?: ReceiptSnapshot;
+  swapDestination?: ReceiptSnapshot;
 }
 const text = (value: unknown) =>
   typeof value === 'string' && value.trim() ? value.trim() : undefined;
@@ -65,7 +59,7 @@ const short = (value: string) =>
   value.length > 24 ? `${value.slice(0, 10)}…${value.slice(-8)}` : value;
 
 /** Unknown and actionable states stay in a full screen; only terminal receipts use sheets. */
-export function needsFullScreenReceipt(entry: ReceiptEntry, transferState?: string): boolean {
+export function needsFullScreenReceipt(entry: ReceiptEntry, swapState?: string): boolean {
   const metadata = historyMetadata(entry);
   if (
     metadata.requiresAction === true ||
@@ -73,8 +67,7 @@ export function needsFullScreenReceipt(entry: ReceiptEntry, transferState?: stri
     metadata.requiresReview === true
   )
     return true;
-  if (metadata.transferId)
-    return !['completed', 'failed'].includes(transferState?.toLowerCase() || '');
+  if (metadata.transferId) return !['completed', 'failed'].includes(swapState?.toLowerCase() || '');
   return !['Confirmed', 'Claimed', 'Refunded', 'Failed', 'Expired', 'Cancelled'].includes(
     historyStatusLabel(entry),
   );
@@ -123,8 +116,8 @@ export function invoiceDisplayDetails(request?: string) {
 export function buildReceiptDetails(entry: ReceiptEntry, snapshot: ReceiptSnapshot = {}) {
   const metadata = historyMetadata(entry);
   const onchain = isOnchainHistory(entry);
-  const transfer = !!metadata.transferId || !!snapshot.transfer;
-  const lightning = !onchain && !transfer && ['mint', 'melt'].includes(entry.type);
+  const isSwap = !!metadata.transferId || !!snapshot.swap;
+  const lightning = !onchain && !isSwap && ['mint', 'melt'].includes(entry.type);
   const request = text(snapshot.request) || text(entry.paymentRequest);
   // Receipt exports accept public payment requests, never bearer-token payloads.
   const onchainAddress = onchain ? request?.replace(/^bitcoin:/i, '').split('?')[0] : undefined;
@@ -170,13 +163,7 @@ export function buildReceiptDetails(entry: ReceiptEntry, snapshot: ReceiptSnapsh
       ? `${value.toLocaleString()} ${entry.unit}`
       : 'Unavailable';
   const status = historyStatusLabel(entry) || 'Unverified';
-  const method = transfer
-    ? 'Transfer'
-    : onchain
-      ? 'Bitcoin on-chain'
-      : lightning
-        ? 'Lightning'
-        : 'Ecash';
+  const method = isSwap ? 'Swap' : onchain ? 'Bitcoin on-chain' : lightning ? 'Lightning' : 'Ecash';
   if (entry.id && entry.id !== entry.quoteId) add('Transaction', 'Transaction ID', entry.id);
   add('Transaction', 'Operation ID', entry.operationId || snapshot.operationId);
   add(
@@ -190,7 +177,7 @@ export function buildReceiptDetails(entry: ReceiptEntry, snapshot: ReceiptSnapsh
   add(
     'Transaction',
     'Direction',
-    transfer ? 'Between mints' : ['send', 'melt'].includes(entry.type) ? 'Outgoing' : 'Incoming',
+    isSwap ? 'Between mints' : ['send', 'melt'].includes(entry.type) ? 'Outgoing' : 'Incoming',
     false,
   );
   add('Transaction', 'Status', status, false);
@@ -199,23 +186,23 @@ export function buildReceiptDetails(entry: ReceiptEntry, snapshot: ReceiptSnapsh
   add('Transaction', 'Amount', amount(entry.amount), false);
   add('Transaction', 'Fee', amount(metadata.actualFee ?? metadata.fee), false);
   add('Transaction', 'Mint URL', entry.mintUrl, true, false);
-  if (snapshot.transfer) {
-    const record = snapshot.transfer;
-    add('Transfer', 'Transfer ID', record.id);
-    add('Transfer', 'Transfer state', record.state, false);
-    add('Transfer', 'Stage', record.stage, false);
-    add('Transfer', 'Source mint URL', record.sourceMintUrl, true, false);
-    add('Transfer', 'Destination mint URL', record.targetMintUrl, true, false);
-    add('Transfer', 'Source quote ID', record.meltQuoteId);
-    add('Transfer', 'Destination quote ID', record.mintQuoteId);
-    add('Transfer', 'Maximum fee', amount(record.feeReserve), false);
-    add('Transfer', 'Fee paid', amount(record.feePaid), false);
+  if (snapshot.swap) {
+    const record = snapshot.swap;
+    add('Swap', 'Swap ID', record.id);
+    add('Swap', 'Swap state', record.state, false);
+    add('Swap', 'Stage', record.stage, false);
+    add('Swap', 'Source mint URL', record.sourceMintUrl, true, false);
+    add('Swap', 'Destination mint URL', record.targetMintUrl, true, false);
+    add('Swap', 'Source quote ID', record.meltQuoteId);
+    add('Swap', 'Destination quote ID', record.mintQuoteId);
+    add('Swap', 'Maximum fee', amount(record.feeReserve), false);
+    add('Swap', 'Fee paid', amount(record.feePaid), false);
     if (Number.isSafeInteger(record.amount + record.feeReserve) && record.feeReserve >= 0)
-      add('Transfer', 'Maximum total', amount(record.amount + record.feeReserve), false);
+      add('Swap', 'Maximum total', amount(record.amount + record.feeReserve), false);
     if (record.feePaid != null && Number.isSafeInteger(record.feePaid) && record.feePaid >= 0)
-      add('Transfer', 'Total', amount(record.amount + record.feePaid), false);
+      add('Swap', 'Total', amount(record.amount + record.feePaid), false);
     if (record.expiresAt && record.expiresAt > 0 && record.expiresAt < 253402300800)
-      date('Transfer', 'Review expiry', record.expiresAt * 1000);
+      date('Swap', 'Review expiry', record.expiresAt * 1000);
     const appendQuote = (
       section: 'Source quote' | 'Destination quote',
       incoming: boolean,
@@ -249,8 +236,8 @@ export function buildReceiptDetails(entry: ReceiptEntry, snapshot: ReceiptSnapsh
           .map((field) => ({ ...field, section })),
       );
     };
-    appendQuote('Source quote', false, record.meltQuoteId, snapshot.transferSource);
-    appendQuote('Destination quote', true, record.mintQuoteId, snapshot.transferDestination);
+    appendQuote('Source quote', false, record.meltQuoteId, snapshot.swapSource);
+    appendQuote('Destination quote', true, record.mintQuoteId, snapshot.swapDestination);
   }
   const quoteId = entry.quoteId || snapshot.quoteId;
   if (quoteId) {
@@ -317,9 +304,9 @@ export function buildReceiptDetails(entry: ReceiptEntry, snapshot: ReceiptSnapsh
   };
 }
 
-/** One public journal snapshot serves the live Transfer and its reopened History receipt. */
-export function buildTransferReceiptDetails(
-  record: MintTransferRecord,
+/** One public journal snapshot serves the live Swap and its reopened History receipt. */
+export function buildSwapReceiptDetails(
+  record: MintSwapRecord,
   quotes?: {
     source?: ReceiptSnapshot;
     destination?: ReceiptSnapshot;
@@ -347,6 +334,6 @@ export function buildTransferReceiptDetails(
         ...(record.feePaid != null ? { fee: record.feePaid } : {}),
       },
     },
-    { transfer: record, transferSource: quotes?.source, transferDestination: quotes?.destination },
+    { swap: record, swapSource: quotes?.source, swapDestination: quotes?.destination },
   );
 }

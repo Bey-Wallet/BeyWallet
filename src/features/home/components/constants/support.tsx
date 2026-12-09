@@ -186,7 +186,7 @@ export const SUPPORT_ITEMS: SupportItem[] = [
             <Text fontWeight="700" color="$color">
               Multi-Mint Support
             </Text>
-            : Seamlessly spread and transfer balances across trusted Bitcoin mints.
+            : Seamlessly diversify and swap balances across trusted Bitcoin mints.
           </Text>
         </YStack>
       </YStack>
@@ -242,8 +242,8 @@ export const SUPPORT_ITEMS: SupportItem[] = [
           <Text fontWeight="600" color="$color">
             multiple mints
           </Text>{' '}
-          and allowing you to easily transfer, diversify, and manage balances across different
-          operators to minimize counterparty risk.
+          and allowing you to easily swap and manage balances across different operators to minimize
+          counterparty risk.
         </Paragraph>
       </YStack>
     ),

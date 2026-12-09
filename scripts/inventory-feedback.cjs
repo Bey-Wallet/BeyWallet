@@ -28,7 +28,7 @@ for (const file of files('src').sort()) {
     const financial =
       /payments\/|supporter\/|reclaim|Payment|Claim|lightningAddress|nostrClaim/.test(relative);
     const passive =
-      /nostrService|nostrClaimService|lightningAddressService|useCocoEvents|mintTransferService/.test(
+      /nostrService|nostrClaimService|lightningAddressService|useCocoEvents|mintSwapService/.test(
         relative,
       ) && body.includes('publishWalletFeedback');
     const navigation =

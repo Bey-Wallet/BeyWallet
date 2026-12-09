@@ -6,12 +6,12 @@ import { PaymentActionsMenu } from '~/shared/ui/PaymentActionsMenu';
 import { PaymentStageLayout } from '~/shared/ui/PaymentStageLayout';
 import { PaymentAmount } from '~/shared/ui/PaymentAmount';
 import { PaymentStatusIcon } from '~/shared/ui/PaymentStatusIcon';
-import { TransferTechnicalDetails } from './TransferTechnicalDetails';
+import { SwapTechnicalDetails } from './SwapTechnicalDetails';
 import { useOfflineStatus } from '~/shared/hooks/useOfflineStatus';
 import { appTypography } from '~/shared/theme/appearance';
 import { formatPaymentDateTime } from '~/shared/utils/time';
 import { AppButton } from '~/shared/ui/AppButton';
-import type { MintTransferRecord } from '~/services/wallet/mintTransferService';
+import type { MintSwapRecord } from '~/services/wallet/mintSwapService';
 import { currencyService } from '~/services/wallet/currencyService';
 import { useWalletStore } from '~/state/walletStore';
 export function ResultStage({
@@ -35,7 +35,7 @@ export function ResultStage({
   targetMintUrl: string;
   error: string | null;
   onClose: () => void;
-  record?: MintTransferRecord;
+  record?: MintSwapRecord;
   onCheckStatus?: () => Promise<void>;
   checking?: boolean;
   statusCheckFailed?: boolean;
@@ -84,17 +84,17 @@ export function ResultStage({
       : null;
   const title =
     status === 'success'
-      ? 'Transfer completed'
+      ? 'Swap completed'
       : pending
         ? record?.stage === 'settlement'
-          ? 'Transfer needs review'
-          : 'Transfer pending'
+          ? 'Swap needs review'
+          : 'Swap pending'
         : status === 'cancelled'
-          ? 'Transfer cancelled'
-          : 'Transfer not completed';
+          ? 'Swap cancelled'
+          : 'Swap not completed';
   const statusLabel = pending
     ? record?.stage === 'settlement'
-      ? 'Checking transfer outcome'
+      ? 'Checking swap outcome'
       : record?.stage === 'issuance'
         ? 'Waiting for destination ecash'
         : 'Payment in progress'
@@ -103,11 +103,11 @@ export function ResultStage({
       : status === 'cancelled'
         ? 'Cancelled'
         : 'Not completed';
-  const technical = record ? <TransferTechnicalDetails record={record} /> : extraDetails;
+  const technical = record ? <SwapTechnicalDetails record={record} /> : extraDetails;
   return (
     <>
       <PaymentFlowHeader
-        title="Transfer"
+        title="Swap"
         navigationAction="close"
         onBack={onClose}
         headerRight={
@@ -147,7 +147,7 @@ export function ResultStage({
             self="center"
             emphasis="secondary"
             loading={busy}
-            loadingText="Checking transfer"
+            loadingText="Checking swap"
             disabled={offline || busy}
             onPress={checkStatus}
           >
@@ -189,9 +189,9 @@ export function ResultStage({
               accessibilityRole={checkFailed ? 'alert' : undefined}
             >
               {checkFailed
-                ? 'Could not verify this transfer. Check status before starting another.'
+                ? 'Could not verify this swap. Check status before starting another.'
                 : record?.stage === 'settlement'
-                  ? 'The mints returned conflicting results. Keep checking this transfer before starting another.'
+                  ? 'The mints returned conflicting results. Keep checking this swap before starting another.'
                   : 'The destination mint is still issuing your ecash.'}
             </Text>
           )}

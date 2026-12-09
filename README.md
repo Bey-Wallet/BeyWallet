@@ -259,7 +259,7 @@ Cashu/Coco packages, and nostr-tools**. Internal imports use the `~/*` alias.
 - [People, Nostr, and receiving policy](docs/features/people-and-nostr.md)
 - [Lightning addresses](docs/lightning-address.md)
 - [NFC flow](docs/nfc-sheet.md) and [Android interoperability](docs/nfc-compatibility.md)
-- [Mint transfers](docs/transfer-verification.md)
+- [Mint swaps](docs/swap-verification.md)
 - [Transaction receipts](docs/transaction-receipts.md) and [wallet activity](docs/wallet-activity.md)
 - [Appearance](docs/appearance.md) and [fonts](docs/fonts.md)
 - [Notifications](docs/notification-manual-testing.md) and

@@ -116,7 +116,7 @@ export function isPendingHistory(
 
 export function historyRail(entry: HistoryListEntry): string {
   if (entry.type === 'maintenance') return 'maintenance';
-  if (entry.type === 'swap' || historyMetadata(entry).via === 'swap') return 'transfer';
+  if (entry.type === 'swap' || historyMetadata(entry).via === 'swap') return 'swap';
   if (entry.type === 'receive-request') return 'requests';
   if (isOnchainHistory(entry)) return 'onchain';
   return ['mint', 'melt'].includes(entry.type) ? 'lightning' : 'ecash';
@@ -125,7 +125,7 @@ export function historyRail(entry: HistoryListEntry): string {
 export function historyMintUrls(entry: HistoryListEntry): string[] {
   const { targetMintUrl, walletActivity } = historyMetadata(entry);
   const urls = [entry.mintUrl];
-  if (typeof targetMintUrl === 'string' && historyRail(entry) === 'transfer') {
+  if (typeof targetMintUrl === 'string' && historyRail(entry) === 'swap') {
     urls.push(targetMintUrl);
   }
   if (Array.isArray(walletActivity?.mintUrls)) urls.push(...walletActivity.mintUrls);
@@ -160,9 +160,9 @@ export function filterHistory(
       } else if (filters.rail !== 'all' && historyRail(entry) !== filters.rail) return false;
       if (filters.quick === 'pending') return isPendingHistory(entry);
       if (filters.quick === 'sent')
-        return ['send', 'melt'].includes(entry.type) && historyRail(entry) !== 'transfer';
+        return ['send', 'melt'].includes(entry.type) && historyRail(entry) !== 'swap';
       if (filters.quick === 'received')
-        return ['receive', 'mint'].includes(entry.type) && historyRail(entry) !== 'transfer';
+        return ['receive', 'mint'].includes(entry.type) && historyRail(entry) !== 'swap';
       return true;
     })
     .sort((a, b) => historyTimestamp(b.createdAt) - historyTimestamp(a.createdAt));

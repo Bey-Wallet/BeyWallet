@@ -13,7 +13,7 @@ Selecting a fiat currency restores the usual display and amount-entry behavior.
 - Home, mint lists/pickers/details, History, People and Nostr payment surfaces use
   one sats amount for None. Existing conditional displays are retained; custom
   mint detail, Nostr detail/list and token detail views are covered as well.
-- Standard/P2PK/Nostr send, Transfer, Lightning top-up/payment, on-chain payment,
+- Standard/P2PK/Nostr send, Swap, Lightning top-up/payment, on-chain payment,
   and request amount entry suppress conversion controls and decimal keys for None.
   Open editors switch using canonical sats, without reinterpreting a fiat draft.
 - Price observers are disabled for None, including unused display conversions in
@@ -43,7 +43,7 @@ tokens, QR payloads, keys or other sensitive data.
   and both Bitcoin-symbol settings. Restore a backup containing None and repeat.
 - Review Home, connected mints, mint selection/details, History rows/details,
   People payment previews/conversations/detail sheets, Nostr activity and claims.
-- Exercise standard, locked and Nostr ecash sends, Transfer, requests, Lightning
+- Exercise standard, locked and Nostr ecash sends, Swap, requests, Lightning
   top-up/payment and on-chain deposit/payment through input, confirmation, pending
   and result states. Confirm None shows no secondary amount, placeholder or switch.
 - Open an amount editor, change the fiat preference to None and back, and confirm

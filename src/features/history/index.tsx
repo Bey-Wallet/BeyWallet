@@ -44,7 +44,7 @@ const rails = [
   { key: 'ecash', label: 'Ecash' },
   { key: 'lightning', label: 'Lightning' },
   { key: 'onchain', label: 'Bitcoin' },
-  { key: 'transfer', label: 'Transfers' },
+  { key: 'swap', label: 'Swaps' },
   { key: 'requests', label: 'Requests' },
 ];
 const times = [

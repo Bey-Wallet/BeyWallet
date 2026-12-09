@@ -30,7 +30,7 @@ const fields: ConnectedMintSheetViewProps = {
   onCopy: jest.fn(),
   onRemove: jest.fn(),
   onRefresh: jest.fn(),
-  onTransfer: jest.fn(),
+  onSwap: jest.fn(),
   onRecover: jest.fn(),
   onQr: jest.fn(),
   onRename: jest.fn(),
@@ -72,17 +72,17 @@ it('opens QR from its tile and separates name editing from URL copying', async (
 
 it('keeps tile actions guarded while disabled or busy', async () => {
   await act(async () => {
-    tree = create(<ConnectedMintSheetView {...fields} transferDisabled />);
+    tree = create(<ConnectedMintSheetView {...fields} swapDisabled />);
   });
-  const transfer = () => tree.root.findByProps({ accessibilityLabel: 'Transfer' });
+  const transfer = () => tree.root.findByProps({ accessibilityLabel: 'Swap' });
   transfer().props.onPress();
-  expect(fields.onTransfer).not.toHaveBeenCalled();
+  expect(fields.onSwap).not.toHaveBeenCalled();
   await act(async () => tree.update(<ConnectedMintSheetView {...fields} busy />));
   transfer().props.onPress();
-  expect(fields.onTransfer).not.toHaveBeenCalled();
+  expect(fields.onSwap).not.toHaveBeenCalled();
   await act(async () => tree.update(<ConnectedMintSheetView {...fields} />));
   transfer().props.onPress();
-  expect(fields.onTransfer).toHaveBeenCalledTimes(1);
+  expect(fields.onSwap).toHaveBeenCalledTimes(1);
 });
 it('only offers a connection refresh while offline/checking and wires its callback', async () => {
   await act(async () => {

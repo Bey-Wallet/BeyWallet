@@ -112,7 +112,7 @@ export default function ModalLayout() {
       <Stack.Screen
         name="swap"
         options={{
-          title: 'Transfer',
+          title: 'Swap',
           presentation: 'fullScreenModal',
           animation: 'slide_from_bottom',
         }}

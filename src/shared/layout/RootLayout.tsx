@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Image, StyleSheet, View, useColorScheme } from 'react-native';
+import { StyleSheet, View, useColorScheme } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { useFonts } from 'expo-font';
 import { SplashScreen } from 'expo-router';
 import { Provider } from '~/shared/ui/Provider';
@@ -30,30 +38,52 @@ import {
 } from '~/storage/sqlite/encryptedDatabase';
 import { appLogger } from '~/shared/utils/appLogger';
 import { appColors } from '~/shared/theme/appearance';
+import { useReducedMotion } from '~/shared/hooks/useReducedMotion';
 
 hydrateBitcoinPriceCache(queryClient);
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
+// Keep the native splash visible until the in-app logo or first screen is ready.
 SplashScreen.preventAutoHideAsync();
 
 function StartupSplash() {
   const dark = useColorScheme() === 'dark';
+  const reducedMotion = useReducedMotion();
+  const [logoLoaded, setLogoLoaded] = useState(false);
+  const opacity = useSharedValue(1);
+  const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
+
+  useEffect(() => {
+    opacity.value = 1;
+    if (!logoLoaded || reducedMotion) return;
+
+    opacity.value = withRepeat(
+      withTiming(0.8, { duration: 380, easing: Easing.inOut(Easing.sin) }),
+      -1,
+      true,
+    );
+    return () => cancelAnimation(opacity);
+  }, [logoLoaded, opacity, reducedMotion]);
+
   return (
     <View
       testID="bey-startup-splash"
       style={[styles.startupSplash, { backgroundColor: appColors[dark ? 'dark' : 'light'].canvas }]}
     >
-      <Image
+      <Animated.Image
         accessible
         accessibilityLabel="Bey Wallet is opening"
+        fadeDuration={0}
         resizeMode="contain"
         source={
           dark
             ? require('~/assets/images/splash-icon-light.png')
             : require('~/assets/images/splash-icon-dark.png')
         }
-        style={styles.startupLogo}
-        onLoad={__DEV__ ? () => void SplashScreen.hideAsync() : undefined}
+        style={[styles.startupLogo, animatedStyle]}
+        onLoad={() => {
+          setLogoLoaded(true);
+          void SplashScreen.hideAsync();
+        }}
       />
     </View>
   );

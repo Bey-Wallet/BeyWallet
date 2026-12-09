@@ -26,6 +26,8 @@ import { useSettingsBusy } from './hooks/useSettingsBusy';
 import { useFeedbackOwner } from '~/shared/hooks/useFeedbackOwner';
 import { SettingsGroup, SettingsMessage, SettingsPage } from './components/SettingsLayout';
 
+const MINTS_PER_PAGE = 12;
+
 export function RecoverFundsScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ mintUrl?: string }>();
@@ -39,6 +41,7 @@ export function RecoverFundsScreen() {
   const [busy, setBusy] = useState(false);
   const [discovering, setDiscovering] = useState(false);
   const [message, setMessage] = useState<string>();
+  const [visibleMintCount, setVisibleMintCount] = useState(MINTS_PER_PAGE);
   const locked = useRef(false);
   const offline = useOfflineStatus();
   const client = useQueryClient();
@@ -51,7 +54,8 @@ export function RecoverFundsScreen() {
       const existing = useRecoverySessionStore.getState().session;
       if (existing?.needsReview) return;
       const mnemonic = await seedService.getMnemonic();
-      if (!mnemonic) return;
+      if (!active) return;
+      if (!mnemonic) throw new Error('Wallet unavailable');
       const { pubkey } = await seedService.getNostrKeys(mnemonic);
       if (!active) return;
       const wallet = useWalletStore.getState();
@@ -76,7 +80,9 @@ export function RecoverFundsScreen() {
         },
       });
     };
-    void open().catch(() => setMessage('Wallet unavailable. Reopen Recover funds to try again.'));
+    void open().catch(() => {
+      if (active) setMessage('Wallet unavailable. Reopen Recover funds to try again.');
+    });
     return () => {
       active = false;
       const latest = useRecoverySessionStore.getState().session;
@@ -92,7 +98,7 @@ export function RecoverFundsScreen() {
     if (!busy && !running && !discovering) updateRecoverySession({ selected, phase: 'review' });
   };
   const recover = async (urls = session?.selected ?? []) => {
-    if (locked.current || running || offline || !urls.length) return;
+    if (locked.current || running || offline || discovering || !urls.length) return;
     locked.current = true;
     setBusy(true);
     setMessage(undefined);
@@ -167,23 +173,69 @@ export function RecoverFundsScreen() {
       <>
         {header}
         <SettingsPage>
-          {message ? <SettingsMessage error>{message}</SettingsMessage> : <Spinner size={20} />}
+          {message ? (
+            <SettingsMessage error>{message}</SettingsMessage>
+          ) : (
+            <XStack items="center" gap="$3" accessibilityLiveRegion="polite">
+              <Spinner size={20} />
+              <AppText variant="body2" tone="secondary">
+                Loading recovery mints…
+              </AppText>
+            </XStack>
+          )}
         </SettingsPage>
       </>
     );
   }
+  const footer = running ? (
+    <XStack minHeight={48} items="center" gap="$3" accessibilityLiveRegion="polite">
+      <Spinner size={20} accessibilityLabel="Recovery in progress" />
+      <AppText variant="body2" tone="secondary" flex={1}>
+        {finishing ? 'Finishing recovery…' : 'Recovering funds… Keep Bey open.'}
+      </AppText>
+    </XStack>
+  ) : (
+    <>
+      {message && <SettingsMessage error>{message}</SettingsMessage>}
+      {offline && <SettingsMessage>Connect to the internet to recover funds.</SettingsMessage>}
+      {review && (
+        <AppButton
+          haptic
+          icon={ScanSearch}
+          disabled={offline || !session.selected.length || busy || discovering}
+          loading={busy}
+          onPress={() => void recover()}
+        >
+          Recover selected mints
+        </AppButton>
+      )}
+      {!review && incomplete.length > 0 && (
+        <AppButton
+          disabled={busy || offline}
+          loading={busy}
+          onPress={() => void recover(incomplete)}
+        >
+          Retry incomplete mints
+        </AppButton>
+      )}
+      {(!review || session.origin === 'import') && (
+        <AppButton
+          variant="default"
+          emphasis={complete ? 'primary' : review ? 'text' : 'secondary'}
+          disabled={busy || discovering}
+          onPress={leave}
+        >
+          {review ? 'Skip for now' : session.origin === 'import' ? 'Go to Wallet' : 'Done'}
+        </AppButton>
+      )}
+    </>
+  );
+  const hasMoreMints = session.candidates.length > visibleMintCount;
   return (
     <>
       {header}
-      <SettingsPage>
-        {running ? (
-          <XStack items="center" gap="$3" accessibilityLiveRegion="polite">
-            <Spinner size={20} accessibilityLabel="Recovery in progress" />
-            <AppText variant="body2" tone="secondary" flex={1}>
-              {finishing ? 'Finishing recovery…' : 'Recovering funds… Keep Bey open.'}
-            </AppText>
-          </XStack>
-        ) : (
+      <SettingsPage footer={footer}>
+        {!running && (
           <AppText
             variant="body2"
             tone={review ? 'secondary' : complete ? 'success' : 'warning'}
@@ -198,14 +250,18 @@ export function RecoverFundsScreen() {
                   : 'Some mints need another try.'}
           </AppText>
         )}
-        {review && session.discoveryMessage && (
-          <SettingsMessage>{session.discoveryMessage}</SettingsMessage>
+        {review && (discovering || session.discoveryMessage) && (
+          <SettingsMessage>
+            {discovering ? 'Checking backups…' : session.discoveryMessage}
+          </SettingsMessage>
         )}
         {session.origin === 'import' && review && session.discoveryMessage && (
           <AppButton
             variant="default"
             emphasis="text"
             disabled={busy || discovering || offline}
+            loading={discovering}
+            loadingText="Checking backups…"
             onPress={async () => {
               setDiscovering(true);
               try {
@@ -219,7 +275,9 @@ export function RecoverFundsScreen() {
           </AppButton>
         )}
         <XStack items="center" justify="space-between" gap="$3" flexWrap="wrap">
-          <AppText variant="label1">Mints · {session.selected.length} selected</AppText>
+          <AppText variant="label1">
+            Mints · {session.selected.length} of {session.candidates.length} selected
+          </AppText>
           {session.candidates.length > 1 && (
             <AppButton
               variant="default"
@@ -240,7 +298,7 @@ export function RecoverFundsScreen() {
           )}
         </XStack>
         <SettingsGroup>
-          {session.candidates.map((candidate) => {
+          {session.candidates.slice(0, visibleMintCount).map((candidate) => {
             const result = !review
               ? session.results.find((r) => r.mintUrl === candidate.mintUrl)
               : undefined;
@@ -271,38 +329,17 @@ export function RecoverFundsScreen() {
             );
           })}
         </SettingsGroup>
-        {session?.candidates.length === 0 && (
-          <SettingsMessage>Connect a trusted mint to get started.</SettingsMessage>
-        )}
-        {message && <SettingsMessage error>{message}</SettingsMessage>}
-        {offline && !running && (
-          <SettingsMessage>Connect to the internet to recover funds.</SettingsMessage>
-        )}
-        {review && (
-          <AppButton
-            haptic
-            icon={ScanSearch}
-            disabled={offline || !session.selected.length || busy || running || discovering}
-            loading={busy}
-            onPress={() => void recover()}
-          >
-            Recover selected mints
-          </AppButton>
-        )}
-        {!running && !review && incomplete.length > 0 && (
-          <AppButton disabled={busy || offline} onPress={() => void recover(incomplete)}>
-            Retry incomplete mints
-          </AppButton>
-        )}
-        {!running && (!review || session.origin === 'import') && (
+        {hasMoreMints && (
           <AppButton
             variant="default"
-            emphasis={complete ? 'primary' : review ? 'text' : 'secondary'}
-            disabled={busy || discovering}
-            onPress={leave}
+            emphasis="text"
+            onPress={() => setVisibleMintCount((count) => count + MINTS_PER_PAGE)}
           >
-            {review ? 'Skip for now' : session.origin === 'import' ? 'Go to Wallet' : 'Done'}
+            Show more mints
           </AppButton>
+        )}
+        {session.candidates.length === 0 && !discovering && (
+          <SettingsMessage>Connect a trusted mint to get started.</SettingsMessage>
         )}
       </SettingsPage>
     </>

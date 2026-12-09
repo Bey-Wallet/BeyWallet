@@ -113,7 +113,7 @@ const MintChoiceRow = React.memo(function MintChoiceRow({
             {pending ? (
               <Spinner size={22} color="$buttonDefaultPrimary" />
             ) : selected ? (
-              <Check size={22} color="$accentText" strokeWidth={2} />
+              <Check size={22} color="$buttonDefaultPrimary" strokeWidth={2} />
             ) : null}
           </View>
         }

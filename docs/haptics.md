@@ -13,7 +13,7 @@ No dependencies, permissions, native configuration or wallet execution rules cha
 | ----------------------------------------------------------------------- | --------------------------------------------------------------- |
 | Ordinary navigation, tabs, Back/Close, sheets opening/closing           | Silent                                                          |
 | Explicit Confirm/Continue/Save/Pay and other action buttons             | Subtle selection tick on an enabled press, not payment success  |
-| Home Scan/Transfer/Receive/Send, NFC and mint Transfer/Recover actions  | Subtle selection tick on press                                  |
+| Home Scan/Receive/Send, NFC and mint Swap/Recover actions  | Subtle selection tick on press                                  |
 | Expanded Home swipe settling on the other balance/mint section          | One selection tick; ordinary scrolling and snap-back stay quiet |
 | Scrolling, refresh, discovery, loading, retries and polling             | Silent                                                          |
 | Changed amount digits and backspace                                     | Light keypad tick, at most once per 60 ms                       |

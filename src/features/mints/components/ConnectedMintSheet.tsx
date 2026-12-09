@@ -316,8 +316,8 @@ function ConnectedMintSheetContent({ mintUrl, onClose }: { mintUrl: string; onCl
                     </AppText>
                   )}
                   <AppText tone="secondary">
-                    Transfer or withdraw first. Removing this mint deletes its local proofs and
-                    related data without moving your funds. Recovery is not guaranteed.
+                    Swap or withdraw first. Removing this mint deletes its local proofs and related
+                    data without moving your funds. Recovery is not guaranteed.
                   </AppText>
                 </YStack>
               )}
@@ -380,7 +380,7 @@ function ConnectedMintSheetContent({ mintUrl, onClose }: { mintUrl: string; onCl
               busy={busy}
               removeDisabled={removeDisabled}
               removeHint={removeHint}
-              transferDisabled={!mint?.trusted || wallet.isRestoring || deviceOffline}
+              swapDisabled={!mint?.trusted || wallet.isRestoring || deviceOffline}
               recoverDisabled={wallet.isRestoring}
               onClose={() => sheet.current?.dismiss()}
               onCopy={() => void copyUrl()}
@@ -392,7 +392,7 @@ function ConnectedMintSheetContent({ mintUrl, onClose }: { mintUrl: string; onCl
                 setError('');
               }}
               onRefresh={() => void infoQuery.refetch({ cancelRefetch: false })}
-              onTransfer={() =>
+              onSwap={() =>
                 leave(() =>
                   router.push({ pathname: '/(modals)/swap', params: { sourceMintUrl: url } }),
                 )

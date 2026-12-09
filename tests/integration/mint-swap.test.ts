@@ -1,4 +1,4 @@
-import { MintTransferService, TRANSFER_WAIT_MS } from '~/services/wallet/mintTransferService';
+import { MintSwapService, SWAP_WAIT_MS } from '~/services/wallet/mintSwapService';
 import { ExpoHistoryRepository } from '~/storage/sqlite/repositories/HistoryRepository';
 import { MIGRATIONS } from '~/storage/sqlite/schema';
 import { filterHistory, defaultHistoryFilters } from '~/features/history/historyList';
@@ -21,7 +21,7 @@ let raw: any;
 let db: any;
 let manager: any;
 let repositories: any;
-let service: MintTransferService;
+let service: MintSwapService;
 let operation: any;
 let quoteState: string;
 let destinationReceiptSaved: boolean;
@@ -129,7 +129,7 @@ beforeEach(() => {
       }),
     },
   };
-  service = new MintTransferService(manager, repositories, () => {});
+  service = new MintSwapService(manager, repositories, () => {});
 });
 
 afterEach(() => {
@@ -159,7 +159,7 @@ it('stops quote loading at the deadline and discards a late preparation', async 
   });
   const result = service.prepare(source, target, 100);
   const rejected = expect(result).rejects.toThrow('in time');
-  await jest.advanceTimersByTimeAsync(TRANSFER_WAIT_MS);
+  await jest.advanceTimersByTimeAsync(SWAP_WAIT_MS);
   await rejected;
   finish(operation);
   await jest.advanceTimersByTimeAsync(0);
@@ -181,7 +181,7 @@ it('hands a stalled submitted payment over as pending and never submits it twice
   });
   const first = service.execute(review.id);
   const second = service.execute(review.id);
-  await jest.advanceTimersByTimeAsync(TRANSFER_WAIT_MS);
+  await jest.advanceTimersByTimeAsync(SWAP_WAIT_MS);
   expect((await first).state).toBe('committed');
   expect((await second).state).toBe('committed');
   expect(manager.quotes.executeMelt).toHaveBeenCalledTimes(1);
@@ -215,14 +215,16 @@ it('uses one stable history row across issuance, reopening, filters and paginati
   const pending = await history.getPaginatedHistoryEntries(1, 0);
   expect(pending).toHaveLength(1);
   expect(pending[0]).toEqual(expect.objectContaining({ state: 'PENDING' }));
-  expect((pending[0].metadata as any).via).toBe('swap');
-  expect(filterHistory(pending, { ...defaultHistoryFilters, mint: target })).toHaveLength(1);
+  expect(pending[0].metadata).toMatchObject({ via: 'swap', transferId: review.id });
+  expect(filterHistory(pending, { ...defaultHistoryFilters, mint: target, rail: 'swap' })).toEqual(
+    pending,
+  );
   expect(await history.getPaginatedHistoryEntries(1, 1)).toEqual([]);
   await expect(history.deleteHistoryEntriesByIds([pending[0].id])).rejects.toThrow(
-    'pending transfer',
+    'pending swap',
   );
   service.stop();
-  service = new MintTransferService(manager, repositories, () => {});
+  service = new MintSwapService(manager, repositories, () => {});
   quoteState = 'ISSUED';
   expect((await service.refresh(review.id)).state).toBe('completed');
   const completed = await history.getHistoryEntryById(pending[0].id);
@@ -380,7 +382,7 @@ it('completes a saved destination issuance even when the source journal cannot b
   expect(manager.quotes.checkPendingMelt).not.toHaveBeenCalled();
 });
 
-it('projects the exact issued destination receipt over a stale failed transfer journal', async () => {
+it('projects the exact issued destination receipt over a stale failed swap journal', async () => {
   const review = await service.prepare(source, target, 100);
   manager.quotes.executeMelt.mockImplementation(async () => {
     operation.state = 'rolled_back';
@@ -434,7 +436,7 @@ it('repairs an old failed history row on restart when later settlement evidence 
     review.mintQuoteId,
   ]);
   service.stop();
-  service = new MintTransferService(manager, repositories, () => {});
+  service = new MintSwapService(manager, repositories, () => {});
   service.start();
   await jest.advanceTimersByTimeAsync(0);
   expect((await service.journal.get(review.id))?.state).toBe('completed');
@@ -458,7 +460,7 @@ it('keeps a finalized source awaiting issuance pending and never downgrades comp
   expect(manager.quotes.executeMelt).toHaveBeenCalledTimes(1);
 });
 
-it('rejects untrusted mints, same-mint transfers and fee shortfalls without payment', async () => {
+it('rejects untrusted mints, same-mint swaps and fee shortfalls without payment', async () => {
   await expect(service.prepare(source, source + '/', 100)).rejects.toThrow('different');
   manager.mint.isTrustedMint.mockResolvedValueOnce(false);
   await expect(service.prepare(source, target, 100)).rejects.toThrow('trusted');
@@ -482,7 +484,7 @@ it('keeps a live review but releases an abandoned preparation after restart', as
   await jest.advanceTimersByTimeAsync(10_001);
   expect(operation.state).toBe('prepared');
   service.stop();
-  service = new MintTransferService(manager, repositories, () => {});
+  service = new MintSwapService(manager, repositories, () => {});
   // Simulate a crash before the source operation ID was journaled.
   await db.run(
     "UPDATE bey_mint_transfers SET state = 'draft', operationId = NULL, meltQuoteId = NULL WHERE id = ?",
@@ -531,7 +533,7 @@ it('recovers an interrupted source operation after restart without a new payment
   });
   expect((await service.execute(review.id)).state).toBe('committed');
   service.stop();
-  service = new MintTransferService(manager, repositories, () => {});
+  service = new MintSwapService(manager, repositories, () => {});
   manager.recoverPendingMeltOperations.mockImplementation(async () => {
     operation.state = 'finalized';
     quoteState = 'ISSUED';

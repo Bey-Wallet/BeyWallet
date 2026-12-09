@@ -69,7 +69,7 @@ export const InfoSheet = forwardRef<InfoSheetRef>((_, ref) => {
       default:
         return {
           bg: '$blue3',
-          color: '$accentText',
+          color: '$blue10',
           Icon: Info,
         };
     }

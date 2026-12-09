@@ -334,7 +334,7 @@ it('resolves the current theme, preserves loading colors and removes reduced-mot
 });
 
 it.each(['light', 'dark'] as const)(
-  'requires an explicit accent variant in %s',
+  'keeps explicit accent buttons monochrome in the %s wallet theme',
   async (appearance) => {
     mockTheme = Object.fromEntries(
       Object.entries(buttonThemes[appearance]).map(([key, val]) => [key, { val }]),
@@ -352,15 +352,19 @@ it.each(['light', 'dark'] as const)(
         ),
       );
       expect(tree.root.findByType('Button' as any).props.backgroundColor).toBe(
-        state.disabled && !('loading' in state) ? getBUITheme(appearance).raised : '#4EA8FF',
+        state.disabled && !('loading' in state)
+          ? getBUITheme(appearance).raised
+          : getBUITheme(appearance).primary,
       );
       expect(tree.root.findByType('Text' as any).props.color).toBe(
         state.disabled && !('loading' in state)
           ? getBUITheme(appearance).disabledForeground
-          : '#FFFFFF',
+          : getBUITheme(appearance).primaryForeground,
       );
       if ('loading' in state) {
-        expect(tree.root.findByType('Spinner' as any).props.color).toBe('#FFFFFF');
+        expect(tree.root.findByType('Spinner' as any).props.color).toBe(
+          getBUITheme(appearance).primaryForeground,
+        );
       }
     }
     await act(async () => tree.unmount());

@@ -3,9 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack } from 'expo-router';
 import { ResultStage } from '~/features/payments/swap/ResultStage';
-import { getMintTransferService } from '~/services/wallet/mintTransferService';
+import { getMintSwapService } from '~/services/wallet/mintSwapService';
 
-export function TransferHistoryReceipt({
+export function SwapHistoryReceipt({
   id,
   amount,
   sourceMintUrl,
@@ -25,8 +25,8 @@ export function TransferHistoryReceipt({
   extraDetails?: React.ReactNode;
 }) {
   const result = useQuery({
-    queryKey: ['mintTransfer', id],
-    queryFn: () => getMintTransferService().refresh(id),
+    queryKey: ['mintSwap', id],
+    queryFn: () => getMintSwapService().refresh(id),
     refetchInterval: (query) => (query.state.data?.state === 'committed' ? 10_000 : false),
   });
   const record = result.data;

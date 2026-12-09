@@ -313,10 +313,10 @@ it('opens inline editing from a mint selector without reopening it after save', 
   expect(useWalletStore.getState().setMintNickname).toHaveBeenCalledWith(url, 'Picker nickname');
 });
 
-it('keeps Transfer and Restore actions, moves QR into the menu, and shows mint information', async () => {
+it('keeps Swap and Restore actions, moves QR into the menu, and shows mint information', async () => {
   await render();
   const labels = tree.root.findAllByType('Text' as any).map((node) => node.props.children);
-  expect(labels).toEqual(expect.arrayContaining(['Transfer', 'Restore']));
+  expect(labels).toEqual(expect.arrayContaining(['Swap', 'Restore']));
   for (const label of ['Deposit', 'Withdraw', 'QR', 'TRUSTED BY YOU'])
     expect(labels).not.toContain(label);
   expect(labels).not.toEqual(expect.arrayContaining(['Mint Transactions']));
@@ -338,7 +338,7 @@ it('keeps Transfer and Restore actions, moves QR into the menu, and shows mint i
       .findAllByType('AppPressable' as any)
       .find((node) => node.props.accessibilityLabel === label)!;
   expect(quickAction('Show mint QR code')).toBeUndefined();
-  expect(quickAction('Transfer funds')).toBeDefined();
+  expect(quickAction('Swap funds')).toBeDefined();
   expect(tree.root.findByType('MintOverview' as any).props).toMatchObject({
     url,
     connection: 'online',
@@ -377,12 +377,12 @@ it('wires the connected mint connection row to a fresh metadata check', async ()
   );
 });
 
-it.each([0, 4200])('opens Transfer with this mint preselected at balance %s', async (balance) => {
+it.each([0, 4200])('opens Swap with this mint preselected at balance %s', async (balance) => {
   useWalletStore.setState({ balances: { [url]: balance } });
   await render();
   const transfer = tree.root
     .findAllByType('AppPressable' as any)
-    .find((node) => node.props.accessibilityLabel === 'Transfer funds')!;
+    .find((node) => node.props.accessibilityLabel === 'Swap funds')!;
   expect(transfer.props.disabled).toBe(false);
   await act(async () => transfer.props.onPress());
   expect(mockPush).toHaveBeenCalledWith({

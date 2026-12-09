@@ -334,7 +334,7 @@ export default function MintsScreen() {
             </XStack>
             <XStack gap={appSpacing.compact} items="stretch" width="100%">
               <ActionTile
-                label="Transfer"
+                label="Swap"
                 icon={ArrowRightLeft}
                 disabled={selecting || busy || isRestoring}
                 onPress={() => router.push('/(modals)/swap')}
@@ -447,8 +447,8 @@ export default function MintsScreen() {
         <YStack gap="$4">
           <AppText tone="secondary">Remove these mints? Your transaction history is kept.</AppText>
           <AppText tone="warning" accessibilityRole="alert">
-            Any funds in these mints will be deleted from this wallet. Removal does not transfer
-            your funds, and recovery is not guaranteed. Transfer or withdraw first to keep them.
+            Any funds in these mints will be deleted from this wallet. Removal does not move your
+            funds, and recovery is not guaranteed. Swap or withdraw first to keep them.
           </AppText>
           <YStack bg="$gray2" rounded="$6" overflow="hidden">
             {selectedMints.map((mint, index) => (

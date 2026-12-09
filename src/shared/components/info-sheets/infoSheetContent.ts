@@ -8,12 +8,12 @@ export const infoSheetContent = {
       'A recovery phrase differs from a full wallet backup, which also contains saved wallet data. Keep both securely.',
     ],
   },
-  transfer: {
-    title: 'About transfers',
+  swap: {
+    title: 'About swaps',
     paragraphs: [
-      'Transfer moves your ecash balance from one mint to another. Choose a source mint and a different destination mint.',
+      'A swap moves your ecash balance from one mint to another. Choose a source mint and a different destination mint.',
       'To pay another person or wallet, use Send.',
-      'Lightning fees may apply. Review the maximum fee before confirming your transfer.',
+      'Lightning fees may apply. Review the maximum fee before confirming your swap.',
     ],
   },
   'ecash-send': {
@@ -96,7 +96,7 @@ export const infoSheetContent = {
   optimize: {
     title: 'Wallet optimization',
     paragraphs: [
-      'Optimization combines ecash proofs within the selected mint to reduce fragmentation. It does not transfer your balance to another mint.',
+      'Optimization combines ecash proofs within the selected mint to reduce fragmentation. It does not move your balance to another mint.',
       'It requires a connection to the mint and may involve fees. Review the operation before confirming and let an in-flight operation finish.',
     ],
   },
@@ -112,7 +112,7 @@ export const infoSheetContent = {
     title: 'Receiving mint',
     paragraphs: [
       'This mint receives ecash from payments sent to your Lightning address. Choose a mint you trust and review its availability and fees.',
-      'Changing this preference does not transfer existing balances between mints. Pending payments may still need attention at their original mint.',
+      'Changing this preference does not move existing balances between mints. Pending payments may still need attention at their original mint.',
     ],
   },
   'receiving-policy': {
@@ -174,7 +174,7 @@ export const infoSheetContent = {
     paragraphs: [
       'Nostr relays carry messages and published wallet information such as mint-list backups. They are separate from the mints that issue your ecash.',
       'Connection problems can delay messaging and discovery. Recipient inbox relays may also be used for delivery.',
-      'Changing relays reconnects the wallet. It does not transfer funds between mints or confirm that a payment has been claimed.',
+      'Changing relays reconnects the wallet. It does not move funds between mints or confirm that a payment has been claimed.',
     ],
   },
 } as const;

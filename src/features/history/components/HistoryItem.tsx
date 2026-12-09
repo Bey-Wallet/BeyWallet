@@ -87,7 +87,7 @@ export const HistoryItem = React.memo<HistoryItemProps>(function HistoryItem({
     : formattedValue;
   const outgoing = ['send', 'melt'].includes(entry.type);
   const rail = historyRail(entry);
-  const transfer = rail === 'transfer';
+  const isSwap = rail === 'swap';
   const request = entry.type === 'receive-request';
   const pending = isPendingHistory(entry);
   const delivered = useNostrRequestStore(
@@ -101,12 +101,8 @@ export const HistoryItem = React.memo<HistoryItemProps>(function HistoryItem({
   const paymentFailed = ['failed', 'error', 'rolled_back', 'rolledback'].includes(state);
   const failed = paymentFailed || ['expired', 'cancelled', 'canceled'].includes(state);
   const balanceEffect = historyBalanceEffect(entry);
-  const amountDimmed = maintenance
-    ? false
-    : transfer
-      ? pending || failed
-      : balanceEffect === 'none';
-  const signedValue = `${maintenance || transfer ? '' : balanceEffect === 'credit' ? '+ ' : balanceEffect === 'debit' ? '− ' : ''}${value}`;
+  const amountDimmed = maintenance ? false : isSwap ? pending || failed : balanceEffect === 'none';
+  const signedValue = `${maintenance || isSwap ? '' : balanceEffect === 'credit' ? '+ ' : balanceEffect === 'debit' ? '− ' : ''}${value}`;
   const statusLabel =
     pending || failed || state === 'refunded' ? historyStatusLabel(entry, delivered) : '';
   const posTitle =
@@ -117,8 +113,8 @@ export const HistoryItem = React.memo<HistoryItemProps>(function HistoryItem({
     posTitle ||
     (activity
       ? walletActivityTitle(activity)
-      : transfer
-        ? 'Transfer'
+      : isSwap
+        ? 'Swap'
         : request
           ? 'Payment request'
           : entry.type === 'send' && pending
@@ -130,7 +126,7 @@ export const HistoryItem = React.memo<HistoryItemProps>(function HistoryItem({
       : activity.kind === 'get-change'
         ? Coins
         : RefreshCw
-    : transfer
+    : isSwap
       ? ArrowRightLeft
       : request
         ? ReceiptText
@@ -155,8 +151,8 @@ export const HistoryItem = React.memo<HistoryItemProps>(function HistoryItem({
       ? walletActivityTitle(activity)
       : state === 'refunded'
         ? 'Funds reclaimed'
-        : transfer
-          ? 'Transfer'
+        : isSwap
+          ? 'Swap'
           : request
             ? 'Payment request'
             : entry.type === 'send' && pending
@@ -166,14 +162,14 @@ export const HistoryItem = React.memo<HistoryItemProps>(function HistoryItem({
               : outgoing
                 ? 'Sent'
                 : 'Received');
-  const paymentType = transfer
+  const paymentType = isSwap
     ? 'Between mints'
     : rail === 'onchain'
       ? 'Bitcoin'
       : rail === 'lightning'
         ? 'Lightning'
         : 'Ecash';
-  const awaitingClaim = entry.type === 'send' && pending && !transfer;
+  const awaitingClaim = entry.type === 'send' && pending && !isSwap;
   const subtitleStatus = activity
     ? walletActivityStatus(activity.state)
     : awaitingClaim
