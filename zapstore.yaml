@@ -1,0 +1,29 @@
+repository: https://github.com/Bey-Wallet/BeyWallet
+match: '-arm64\.apk$'
+
+name: Bey Wallet
+summary: A Cashu wallet for Lightning payments, Nostr chats and checkout.
+description: |
+  Split lunch in a Nostr chat or take a Lightning payment at the counter. Bey is an open-source Android wallet for Bitcoin-backed Cashu ecash.
+
+  - Send or request sats right inside an encrypted Nostr conversation.
+  - Pay Lightning invoices and addresses, or create an invoice to get paid.
+  - Pass ecash in person with a QR code or a tap between compatible NFC phones.
+  - Accept ecash or Lightning at checkout, then filter History to see just your sales.
+  - Compare balances and swap ecash between mints.
+
+  Get to know a mint before you use it. Where data is available, Bey shows 30 days of uptime history and the results of recent send and receive tests.
+
+  Bey keeps your ecash on your phone. Each mint holds the bitcoin behind the ecash it issues, so choose mints you trust.
+
+  You can send ecash offline if you already have the right denominations. The recipient needs to reconnect to the issuing mint to verify and redeem it.
+license: AGPL-3.0-only
+website: https://bey.cash
+tags: [bitcoin, cashu, lightning, nostr, wallet]
+
+images:
+  - ./docs/screenshots/zapstore/Home.png
+  - ./docs/screenshots/zapstore/MintReliability.png
+  - ./docs/screenshots/zapstore/SendEcash.png
+  - ./docs/screenshots/zapstore/Checkout.png
+  - ./docs/screenshots/zapstore/History.png
